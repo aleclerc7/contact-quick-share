@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:intl/intl.dart';
 
@@ -66,14 +66,14 @@ class VcardDataDisplay extends StatelessWidget {
         .where((e) => e.label.label == EventLabel.birthday)
         .firstOrNull;
     if (bday != null) {
-      sections.add(_buildSection('Birthday', _formatBirthday(bday)));
+      sections.add(_buildSection(loc.birthday, _formatBirthday(bday)));
     }
 
     final nickname = contact.name?.nickname?.trim();
     if (nickname != null &&
         nickname.isNotEmpty &&
         nickname != summaryDisplayName.trim()) {
-      sections.add(_buildSection('Nickname', nickname));
+      sections.add(_buildSection(loc.nickname, nickname));
     }
 
     final extraPhones = contact.phones.skip(1).toList();
@@ -86,7 +86,7 @@ class VcardDataDisplay extends StatelessWidget {
         );
         return '$label: ${p.number}';
       }).toList();
-      sections.add(_buildSection('Phone numbers', items.join('\n')));
+      sections.add(_buildSection(loc.phoneNumbers, items.join('\n')));
     }
 
     final extraEmails = contact.emails.skip(1).toList();
@@ -99,12 +99,12 @@ class VcardDataDisplay extends StatelessWidget {
         );
         return '$label: ${e.address}';
       }).toList();
-      sections.add(_buildSection('Email addresses', items.join('\n')));
+      sections.add(_buildSection(loc.emailAddresses, items.join('\n')));
     }
 
     if (contact.websites.isNotEmpty) {
       final urls = contact.websites.map((w) => w.url).toList();
-      sections.add(_buildSection('URLs', urls.join('\n')));
+      sections.add(_buildSection(loc.urls, urls.join('\n')));
     }
 
     if (contact.socialMedias.isNotEmpty) {
@@ -122,12 +122,12 @@ class VcardDataDisplay extends StatelessWidget {
               );
         return '$label: ${s.username}';
       }).toList();
-      sections.add(_buildSection('Social media', items.join('\n')));
+      sections.add(_buildSection(loc.socialMedia, items.join('\n')));
     }
 
     final note = contact.notes.isNotEmpty ? contact.notes.first.note : null;
     if (note != null && note.trim().isNotEmpty) {
-      sections.add(_buildSection('Note', note.trim()));
+      sections.add(_buildSection(loc.notes, note.trim()));
     }
 
     if (sections.isEmpty) return const SizedBox.shrink();
@@ -149,11 +149,12 @@ class VcardDataDisplay extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          title,
+          title.toUpperCase(),
           style: TextStyle(
             fontSize: _labelSize,
-            color: textColor.withValues(alpha: 0.7),
-            fontWeight: FontWeight.w500,
+            color: textColor.withValues(alpha: 0.65),
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.4,
           ),
         ),
         const SizedBox(height: 2),
@@ -161,7 +162,7 @@ class VcardDataDisplay extends StatelessWidget {
           content,
           style: TextStyle(
             fontSize: _valueSize,
-            color: textColor.withValues(alpha: 0.9),
+            color: textColor.withValues(alpha: 0.92),
           ),
         ),
       ],

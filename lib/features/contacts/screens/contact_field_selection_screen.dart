@@ -2,10 +2,14 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/widgets/contact_avatar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../qr_code/qr_code.dart';
 import '../../qr_code/utils/qr_share_actions.dart';
@@ -19,14 +23,22 @@ import '../utils/contact_share_deduplicator.dart';
 import '../widgets/contact_field_selection_widget.dart';
 
 /// Unified contact share screen: field selection and QR view are two sides of the same screen.
-/// - Field selection (from contact list): back arrow, contact name, toggles, Quick Share button.
-/// - QR view: tap opens action menu; swipe right-to-left enters field selection (edit).
-/// - Edit-from-QR: back arrow returns to QR (no Quick Share button). X on QR closes to main.
+/// - Field selection (from contact list): back arrow, contact card header, toggles, Quick Share button.
+/// - QR view: tap or menu button opens action menu; swipe right-to-left enters field selection (edit).
+/// - Edit-from-QR: back arrow and Done button return to QR. X on QR closes to main.
 class ContactFieldSelectionScreen extends ConsumerStatefulWidget {
-  const ContactFieldSelectionScreen({super.key, required this.contact});
+  const ContactFieldSelectionScreen({
+    super.key,
+    required this.contact,
+    this.startInQrView = false,
+  });
 
   /// Contact from list (has neededProperties). No fetch on load.
   final Contact contact;
+
+  /// When true, opens straight into QR view using default share fields
+  /// and refreshes the contact in the background.
+  final bool startInQrView;
 
   @override
   ConsumerState<ContactFieldSelectionScreen> createState() =>
@@ -43,6 +55,49 @@ class _ContactFieldSelectionScreenState
 
   Contact get _sourceContact => _contact ?? widget.contact;
   Contact get _effectiveShareContact => toShareDedupedContact(_sourceContact);
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.startInQrView) {
+      final defaults =
+          ref.read(settingsNotifierProvider).valueOrNull?.defaultShareFields ??
+          ContactFieldSelection.defaultSelection();
+      final merged = ContactFieldSelection.mergeWithDefaults(
+        _effectiveShareContact,
+        defaults,
+      );
+      if (merged.hasAnySelectedField) {
+        _selection = merged;
+        _isQrView = true;
+        unawaited(_refreshInBackground());
+      }
+    }
+  }
+
+  Future<void> _refreshInBackground() async {
+    final id = _sourceContact.id;
+    if (id == null) return;
+    try {
+      final repo = ref.read(deviceContactRepositoryProvider);
+      final fresh = await repo.getById(id);
+      if (!mounted || fresh == null) return;
+      final defaults =
+          ref.read(settingsNotifierProvider).valueOrNull?.defaultShareFields ??
+          ContactFieldSelection.defaultSelection();
+      final current = _selection ?? defaults;
+      setState(() {
+        _contact = fresh;
+        _selection = ContactFieldSelection.reconcileAfterRefresh(
+          toShareDedupedContact(fresh),
+          current,
+          defaults,
+        );
+      });
+    } catch (_) {
+      // Keep displaying the existing contact snapshot silently if refresh fails.
+    }
+  }
 
   QrDisplayPayload _buildPayload(Contact contact, ContactFieldSelection sel) {
     final repo = ref.read(deviceContactRepositoryProvider);
@@ -224,15 +279,16 @@ class _ContactFieldSelectionScreenState
                 onQuickShare: _cameFromQrEdit
                     ? null
                     : (hasAnyField ? _onQuickShare : null),
+                cameFromQrEdit: _cameFromQrEdit,
                 isRefreshing: _isRefreshing,
-                loc: AppLocalizations.of(context)!,
+                loc: loc,
               ),
       ),
     );
   }
 }
 
-/// Field selection side: AppBar with back, contact name, toggles, Quick Share.
+/// Field selection side: AppBar with back, contact identity card, grouped toggles, pinned action bar.
 class _FieldSelectionView extends StatelessWidget {
   const _FieldSelectionView({
     super.key,
@@ -241,6 +297,7 @@ class _FieldSelectionView extends StatelessWidget {
     required this.onSelectionChanged,
     required this.onBack,
     required this.onQuickShare,
+    required this.cameFromQrEdit,
     required this.isRefreshing,
     required this.loc,
   });
@@ -250,11 +307,32 @@ class _FieldSelectionView extends StatelessWidget {
   final void Function(ContactFieldSelection) onSelectionChanged;
   final VoidCallback onBack;
   final VoidCallback? onQuickShare;
+  final bool cameFromQrEdit;
   final bool isRefreshing;
   final AppLocalizations loc;
 
+  String _subtitle() {
+    final org = contact.organizations.firstOrNull;
+    if (org != null) {
+      final parts = [
+        org.name ?? '',
+        org.jobTitle ?? '',
+      ].where((s) => s.trim().isNotEmpty).join(' • ');
+      if (parts.isNotEmpty) return parts;
+    }
+    final phone = contact.phones.firstOrNull?.number.trim() ?? '';
+    if (phone.isNotEmpty) return phone;
+    return contact.emails.firstOrNull?.address.trim() ?? '';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final rawName = (contact.displayName ?? '').trim();
+    final displayName = rawName.isNotEmpty ? rawName : loc.noName;
+    final subtitle = _subtitle();
+    final showActionBar = onQuickShare != null || cameFromQrEdit;
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -267,10 +345,51 @@ class _FieldSelectionView extends StatelessWidget {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              contact.displayName ?? loc.noName,
-              style: Theme.of(context).textTheme.titleLarge,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+                ),
+              ),
+              child: Row(
+                children: [
+                  ContactAvatar(
+                    displayName: rawName,
+                    thumbnail: contact.photo?.thumbnail,
+                    radius: 24,
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          displayName,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (subtitle.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: colorScheme.onSurfaceVariant),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           Expanded(
@@ -282,34 +401,48 @@ class _FieldSelectionView extends StatelessWidget {
               onPrimary: null,
             ),
           ),
-          if (onQuickShare != null)
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: FilledButton(
-                  onPressed: isRefreshing ? null : onQuickShare,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 56),
+          if (showActionBar)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: colorScheme.surface,
+                border: Border(
+                  top: BorderSide(
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.4),
                   ),
-                  child: isRefreshing
-                      ? SizedBox(
-                          height: 24,
-                          width: 24,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Theme.of(context).colorScheme.onPrimary,
-                          ),
-                        )
-                      : Text(loc.quickShare),
+                ),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: FilledButton.icon(
+                    onPressed: isRefreshing
+                        ? null
+                        : (cameFromQrEdit ? onBack : onQuickShare),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 52),
+                    ),
+                    icon: isRefreshing
+                        ? SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: colorScheme.onPrimary,
+                            ),
+                          )
+                        : const Icon(Icons.qr_code_2_rounded, size: 22),
+                    label: Text(cameFromQrEdit ? loc.done : loc.quickShare),
+                  ),
                 ),
               ),
             )
           else
-            SafeArea(
+            const SafeArea(
               top: false,
               left: false,
               right: false,
-              child: const SizedBox.shrink(),
+              child: SizedBox.shrink(),
             ),
         ],
       ),
@@ -317,7 +450,7 @@ class _FieldSelectionView extends StatelessWidget {
   }
 }
 
-/// QR view side: full-screen QR with X to close. Tap opens action menu; swipe enters field selection.
+/// QR view side: full-screen QR with X to close. Tap or menu opens actions; swipe enters field selection.
 class _QrView extends StatelessWidget {
   const _QrView({
     super.key,
@@ -347,26 +480,30 @@ class _QrView extends StatelessWidget {
     );
     final textColor = resolver.resolveTextColor(payload.textColor);
 
-    return Scaffold(
-      backgroundColor: backgroundColor,
-      body: Stack(
-        children: [
-          QrGestureWrapper(
-            payload: payload,
-            resolver: resolver,
-            expansionScopeId: expansionScopeId,
-            onEnterEdit: onEnterEdit,
-            onClose: onClose,
-            onShareAsImage: onShareAsImage,
-            onShareAsVCard: onShareAsVCard,
-            editLabel: editLabel,
-          ),
-          QrCloseButton(
-            backgroundColor: backgroundColor,
-            iconColor: textColor,
-            onTap: onClose,
-          ),
-        ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: qrSystemUiOverlayStyleFor(backgroundColor),
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        backgroundColor: backgroundColor,
+        body: Stack(
+          children: [
+            QrGestureWrapper(
+              payload: payload,
+              resolver: resolver,
+              expansionScopeId: expansionScopeId,
+              onEnterEdit: onEnterEdit,
+              onClose: onClose,
+              onShareAsImage: onShareAsImage,
+              onShareAsVCard: onShareAsVCard,
+              editLabel: editLabel,
+            ),
+            QrCloseButton(
+              backgroundColor: backgroundColor,
+              iconColor: textColor,
+              onTap: onClose,
+            ),
+          ],
+        ),
       ),
     );
   }

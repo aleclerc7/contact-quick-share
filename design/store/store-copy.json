@@ -1,0 +1,412 @@
+{
+  "locales": {
+    "en-US": {
+      "featureGraphic": {
+        "title": "Contact Quick Share",
+        "tagline": "Share contacts in seconds with customizable QR codes.",
+        "pillars": "100% offline • No ads • Open source • vCard 3.0"
+      },
+      "slides": {
+        "01-home": {
+          "badge": "INSTANT ACCESS",
+          "phoneTitle": "Cards & contacts in one tap",
+          "phoneSubtitle": "Pin your business cards above your searchable A–Z address book.",
+          "tabletTitle": "All your cards and contacts at hand",
+          "tabletSubtitle": "Jump straight to your custom business cards or searchable A–Z contacts."
+        },
+        "02-qr-dark": {
+          "badge": "HIGH-CONTRAST QR",
+          "phoneTitle": "Scan effortlessly anywhere",
+          "phoneSubtitle": "Crisp full-screen dark mode vCard 3.0 codes — zero internet needed.",
+          "tabletTitle": "Full-screen QR built for instant scans",
+          "tabletSubtitle": "High-contrast dark mode vCard 3.0 codes work with any camera app."
+        },
+        "03-qr-branded": {
+          "badge": "MAKE IT YOURS",
+          "phoneTitle": "Colors, photos & logos",
+          "phoneSubtitle": "Add your brand palette, display picture, and centered QR emblem.",
+          "tabletTitle": "Design branded digital business cards",
+          "tabletSubtitle": "Pair custom colors, rounded QR modules, display photos, and center logos."
+        },
+        "04-selective-share": {
+          "badge": "PRIVACY FIRST",
+          "phoneTitle": "Share only what you choose",
+          "phoneSubtitle": "Toggle individual phones, emails, or links before generating a QR.",
+          "tabletTitle": "Fine-grained control over every field",
+          "tabletSubtitle": "Pick exact contact details to include in each vCard QR before sharing."
+        },
+        "05-customize": {
+          "badge": "FINE-GRAINED STYLING",
+          "phoneTitle": "Tailor every color & shape",
+          "phoneSubtitle": "Color wheel, hex codes, Material 3 tonal palettes, and smooth modules.",
+          "tabletTitle": "Match your brand with Material 3 palettes",
+          "tabletSubtitle": "Dial in exact card and QR colors with wheel, hex, and tonal pickers."
+        },
+        "06-settings": {
+          "badge": "FLEXIBLE & OFFLINE",
+          "phoneTitle": "Built for your workflow",
+          "phoneSubtitle": "Auto-open card on launch, 8 languages, themes, and local backup.",
+          "tabletTitle": "Fast defaults, themes, and local backups",
+          "tabletSubtitle": "Auto-open your primary card, pick any of 8 languages, and export anytime."
+        }
+      }
+    },
+    "fr-FR": {
+      "featureGraphic": {
+        "title": "Contact Quick Share",
+        "tagline": "Partagez vos contacts en quelques secondes par code QR.",
+        "pillars": "100 % hors ligne • Sans pub • Open source • vCard 3.0"
+      },
+      "slides": {
+        "01-home": {
+          "badge": "ACCÈS INSTANTANÉ",
+          "phoneTitle": "Cartes et contacts en un geste",
+          "phoneSubtitle": "Vos cartes de visite épinglées au-dessus de votre carnet A–Z.",
+          "tabletTitle": "Vos cartes et contacts à portée de main",
+          "tabletSubtitle": "Accédez en un geste à vos cartes de visite et à vos contacts A–Z."
+        },
+        "02-qr-dark": {
+          "badge": "QR HAUT CONTRASTE",
+          "phoneTitle": "Scannez sans effort partout",
+          "phoneSubtitle": "Codes vCard 3.0 plein écran en mode sombre — 100 % hors ligne.",
+          "tabletTitle": "Un QR plein écran prêt à être scanné",
+          "tabletSubtitle": "Codes vCard 3.0 nets en mode sombre, lisibles par tout appareil photo."
+        },
+        "03-qr-branded": {
+          "badge": "À VOTRE IMAGE",
+          "phoneTitle": "Couleurs, photos et logos",
+          "phoneSubtitle": "Personnalisez la palette, la photo de profil et le logo au centre.",
+          "tabletTitle": "Créez des cartes de visite à votre image",
+          "tabletSubtitle": "Associez couleurs sur mesure, modules arrondis, photo et logo central."
+        },
+        "04-selective-share": {
+          "badge": "VIE PRIVÉE D’ABORD",
+          "phoneTitle": "Partagez uniquement l’essentiel",
+          "phoneSubtitle": "Activez ou masquez chaque téléphone, e-mail ou lien avant l’envoi.",
+          "tabletTitle": "Contrôlez chaque champ partagé",
+          "tabletSubtitle": "Choisissez précisément les infos à inclure dans chaque code QR vCard."
+        },
+        "05-customize": {
+          "badge": "STYLE SUR MESURE",
+          "phoneTitle": "Ajustez couleurs et formes",
+          "phoneSubtitle": "Roue chromatique, codes hex, palettes Material 3 et styles de QR.",
+          "tabletTitle": "Des palettes Material 3 à votre goût",
+          "tabletSubtitle": "Affinez chaque couleur de carte et de QR avec roue, hex et nuances."
+        },
+        "06-settings": {
+          "badge": "SOUPLE ET HORS LIGNE",
+          "phoneTitle": "Adapté à votre quotidien",
+          "phoneSubtitle": "Ouverture auto d’une carte, 8 langues, thèmes et sauvegarde locale.",
+          "tabletTitle": "Réglages rapides, thèmes et sauvegardes",
+          "tabletSubtitle": "Affichez votre carte dès le lancement, changez de langue et exportez."
+        }
+      }
+    },
+    "es-ES": {
+      "featureGraphic": {
+        "title": "Contact Quick Share",
+        "tagline": "Comparte contactos al instante con códigos QR a tu medida.",
+        "pillars": "100 % sin conexión • Sin anuncios • Código abierto • vCard 3.0"
+      },
+      "slides": {
+        "01-home": {
+          "badge": "ACCESO INMEDIATO",
+          "phoneTitle": "Tarjetas y contactos en un toque",
+          "phoneSubtitle": "Fija tus tarjetas de visita sobre tu agenda A–Z con búsqueda rápida.",
+          "tabletTitle": "Todas tus tarjetas y contactos a mano",
+          "tabletSubtitle": "Abre al instante tus tarjetas personalizadas o tu agenda A–Z."
+        },
+        "02-qr-dark": {
+          "badge": "QR DE ALTO CONTRASTE",
+          "phoneTitle": "Escaneo rápido en cualquier lugar",
+          "phoneSubtitle": "Códigos vCard 3.0 en modo oscuro a pantalla completa y sin internet.",
+          "tabletTitle": "QR a pantalla completa listo para escanear",
+          "tabletSubtitle": "Códigos vCard 3.0 nítidos en modo oscuro compatibles con toda cámara."
+        },
+        "03-qr-branded": {
+          "badge": "HAZLO TUYO",
+          "phoneTitle": "Colores, fotos y logotipos",
+          "phoneSubtitle": "Añade tu paleta, foto de perfil y logotipo central en el código QR.",
+          "tabletTitle": "Diseña tarjetas digitales con tu estilo",
+          "tabletSubtitle": "Combina colores propios, módulos redondeados, foto y logo central."
+        },
+        "04-selective-share": {
+          "badge": "PRIVACIDAD PRIMERO",
+          "phoneTitle": "Comparte solo lo que quieras",
+          "phoneSubtitle": "Activa o desactiva teléfonos, correos o enlaces antes de mostrar el QR.",
+          "tabletTitle": "Control total sobre cada dato",
+          "tabletSubtitle": "Elige exactamente qué campos incluir en cada código QR vCard."
+        },
+        "05-customize": {
+          "badge": "ESTILO AL DETALLE",
+          "phoneTitle": "Personaliza cada color y forma",
+          "phoneSubtitle": "Rueda de color, códigos hex, paletas Material 3 y estilos de QR.",
+          "tabletTitle": "Colores precisos con paletas Material 3",
+          "tabletSubtitle": "Ajusta los tonos de tarjeta y QR con rueda cromática y códigos hex."
+        },
+        "06-settings": {
+          "badge": "FLEXIBLE Y OFFLINE",
+          "phoneTitle": "Adaptado a tu flujo de trabajo",
+          "phoneSubtitle": "Apertura automática de tarjeta, 8 idiomas, temas y copia local.",
+          "tabletTitle": "Ajustes rápidos, temas y copia local",
+          "tabletSubtitle": "Abre tu tarjeta al iniciar, elige entre 8 idiomas y haz copias locales."
+        }
+      }
+    },
+    "pt-BR": {
+      "featureGraphic": {
+        "title": "Contact Quick Share",
+        "tagline": "Compartilhe contatos em segundos com QR codes personalizáveis.",
+        "pillars": "100% offline • Sem anúncios • Código aberto • vCard 3.0"
+      },
+      "slides": {
+        "01-home": {
+          "badge": "ACESSO INSTANTÂNEO",
+          "phoneTitle": "Cartões e contatos em um toque",
+          "phoneSubtitle": "Seus cartões de visita no topo da lista A–Z com busca rápida.",
+          "tabletTitle": "Seus cartões e contatos sempre à mão",
+          "tabletSubtitle": "Acesse em um toque seus cartões personalizados ou sua agenda A–Z."
+        },
+        "02-qr-dark": {
+          "badge": "QR DE ALTO CONTRASTE",
+          "phoneTitle": "Escaneie sem esforço em todo lugar",
+          "phoneSubtitle": "Códigos vCard 3.0 em tela cheia no modo escuro — sem internet.",
+          "tabletTitle": "QR em tela cheia pronto para leitura",
+          "tabletSubtitle": "vCard 3.0 de alto contraste compatível com qualquer câmera."
+        },
+        "03-qr-branded": {
+          "badge": "COM A SUA CARA",
+          "phoneTitle": "Cores, fotos e logotipos",
+          "phoneSubtitle": "Adicione sua paleta, foto de perfil e logo central no QR code.",
+          "tabletTitle": "Crie cartões digitais com a sua marca",
+          "tabletSubtitle": "Combine cores próprias, módulos arredondados, foto e logo central."
+        },
+        "04-selective-share": {
+          "badge": "PRIVACIDADE EM 1º LUGAR",
+          "phoneTitle": "Compartilhe só o necessário",
+          "phoneSubtitle": "Ative ou oculte telefones, e-mails ou links antes de gerar o QR.",
+          "tabletTitle": "Controle total de cada campo",
+          "tabletSubtitle": "Escolha exatamente quais dados entram no vCard antes de compartilhar."
+        },
+        "05-customize": {
+          "badge": "ESTILO DETALHADO",
+          "phoneTitle": "Ajuste cada cor e formato",
+          "phoneSubtitle": "Roda de cores, hex, paletas Material 3 e estilos de módulos QR.",
+          "tabletTitle": "Combine cores com paletas Material 3",
+          "tabletSubtitle": "Defina cores exatas do cartão e QR com roda cromática e hex."
+        },
+        "06-settings": {
+          "badge": "FLEXÍVEL E OFFLINE",
+          "phoneTitle": "Do jeito que você trabalha",
+          "phoneSubtitle": "Abertura automática do cartão, 8 idiomas, temas e backup local.",
+          "tabletTitle": "Padrões rápidos, temas e backup local",
+          "tabletSubtitle": "Abra seu cartão ao iniciar, alterne 8 idiomas e exporte quando quiser."
+        }
+      }
+    },
+    "de-DE": {
+      "featureGraphic": {
+        "title": "Contact Quick Share",
+        "tagline": "Kontakte in Sekunden per individuellem QR-Code teilen.",
+        "pillars": "100 % offline • Werbefrei • Open Source • vCard 3.0"
+      },
+      "slides": {
+        "01-home": {
+          "badge": "SOFORT ZUR HAND",
+          "phoneTitle": "Karten & Kontakte per Tipp",
+          "phoneSubtitle": "Visitenkarten direkt über deinem durchsuchbaren A–Z-Adressbuch.",
+          "tabletTitle": "Alle Visitenkarten und Kontakte im Blick",
+          "tabletSubtitle": "Direktzugriff auf eigene Visitenkarten und durchsuchbare A–Z-Kontakte."
+        },
+        "02-qr-dark": {
+          "badge": "KONTRASTREICHER QR",
+          "phoneTitle": "Überall mühelos scannen",
+          "phoneSubtitle": "Scharfe vCard-3.0-Codes im Dunkelmodus — ganz ohne Internet.",
+          "tabletTitle": "Vollbild-QR für blitzschnelles Scannen",
+          "tabletSubtitle": "Kontrastreiche vCard-3.0-Codes funktionieren mit jeder Kamera-App."
+        },
+        "03-qr-branded": {
+          "badge": "GANZ DEIN STIL",
+          "phoneTitle": "Eigene Farben, Fotos & Logos",
+          "phoneSubtitle": "Kombiniere deine Farbpalette, ein Foto und ein zentrales QR-Logo.",
+          "tabletTitle": "Digitale Visitenkarten im eigenen Design",
+          "tabletSubtitle": "Individuelle Farben, abgerundete Module, Profilbild und Logo in der Mitte."
+        },
+        "04-selective-share": {
+          "badge": "DATENSCHUTZ ZUERST",
+          "phoneTitle": "Nur teilen, was du willst",
+          "phoneSubtitle": "Schalte Nummern, E-Mails oder Links einzeln vor dem Teilen um.",
+          "tabletTitle": "Volle Kontrolle über jedes Feld",
+          "tabletSubtitle": "Wähle genau aus, welche Kontaktdaten in den QR-Code kommen."
+        },
+        "05-customize": {
+          "badge": "FEINABSTIMMUNG",
+          "phoneTitle": "Jede Farbe & Form anpassen",
+          "phoneSubtitle": "Farbrad, Hex-Codes, Material-3-Paletten und weiche QR-Module.",
+          "tabletTitle": "Perfekte Farben mit Material-3-Paletten",
+          "tabletSubtitle": "Stimme Karten- und QR-Farben exakt per Farbrad und Hex-Code ab."
+        },
+        "06-settings": {
+          "badge": "FLEXIBEL & OFFLINE",
+          "phoneTitle": "Auf deinen Alltag abgestimmt",
+          "phoneSubtitle": "Auto-Start-Karte, 8 Sprachen, Designs und lokales Backup.",
+          "tabletTitle": "Standards, Designs und lokales Backup",
+          "tabletSubtitle": "Startkarte automatisch öffnen, 8 Sprachen wählen und lokal sichern."
+        }
+      }
+    },
+    "it-IT": {
+      "featureGraphic": {
+        "title": "Contact Quick Share",
+        "tagline": "Condividi contatti in un attimo con codici QR personalizzabili.",
+        "pillars": "100% offline • Senza pubblicità • Open source • vCard 3.0"
+      },
+      "slides": {
+        "01-home": {
+          "badge": "ACCESSO IMMEDIATO",
+          "phoneTitle": "Biglietti e contatti in un tocco",
+          "phoneSubtitle": "I tuoi biglietti da visita in cima alla rubrica A–Z ricercabile.",
+          "tabletTitle": "Biglietti da visita e contatti sempre pronti",
+          "tabletSubtitle": "Apri subito i tuoi biglietti personalizzati o la rubrica A–Z."
+        },
+        "02-qr-dark": {
+          "badge": "QR AD ALTO CONTRASTO",
+          "phoneTitle": "Scansione rapida ovunque",
+          "phoneSubtitle": "Codici vCard 3.0 a schermo intero in tema scuro — senza rete.",
+          "tabletTitle": "QR a schermo intero pronto da scansionare",
+          "tabletSubtitle": "vCard 3.0 nitidi in tema scuro compatibili con ogni fotocamera."
+        },
+        "03-qr-branded": {
+          "badge": "IL TUO STILE",
+          "phoneTitle": "Colori, foto e loghi su misura",
+          "phoneSubtitle": "Aggiungi palette, foto profilo e logo al centro del codice QR.",
+          "tabletTitle": "Crea biglietti digitali con il tuo brand",
+          "tabletSubtitle": "Combina colori personalizzati, moduli arrotondati, foto e logo centrale."
+        },
+        "04-selective-share": {
+          "badge": "PRIVACY AL PRIMO POSTO",
+          "phoneTitle": "Condividi solo ciò che scegli",
+          "phoneSubtitle": "Attiva o disattiva telefoni, email o siti prima di generare il QR.",
+          "tabletTitle": "Controllo preciso su ogni singolo campo",
+          "tabletSubtitle": "Seleziona esattamente i dati da includere nel vCard prima di condividere."
+        },
+        "05-customize": {
+          "badge": "STILE CURATO",
+          "phoneTitle": "Scegli ogni colore e forma",
+          "phoneSubtitle": "Ruota colori, codici hex, palette Material 3 e stili di QR.",
+          "tabletTitle": "Abbina i colori con le palette Material 3",
+          "tabletSubtitle": "Imposta tinte esatte per biglietto e QR con ruota cromatica e hex."
+        },
+        "06-settings": {
+          "badge": "FLESSIBILE E OFFLINE",
+          "phoneTitle": "Pensata per il tuo ritmo",
+          "phoneSubtitle": "Apertura automatica all’avvio, 8 lingue, temi e backup locale.",
+          "tabletTitle": "Impostazioni rapide, temi e backup locale",
+          "tabletSubtitle": "Apri il biglietto principale all’avvio, scegli tra 8 lingue ed esporta."
+        }
+      }
+    },
+    "nl-NL": {
+      "featureGraphic": {
+        "title": "Contact Quick Share",
+        "tagline": "Deel contacten in seconden met aanpasbare QR-codes.",
+        "pillars": "100% offline • Geen advertenties • Open source • vCard 3.0"
+      },
+      "slides": {
+        "01-home": {
+          "badge": "DIRECT TOEGANG",
+          "phoneTitle": "Kaartjes & contacten in één tik",
+          "phoneSubtitle": "Zet je visitekaartjes boven je doorzoekbare A–Z-contactenlijst.",
+          "tabletTitle": "Al je visitekaartjes en contacten bij de hand",
+          "tabletSubtitle": "Open direct je eigen kaartjes of zoek razendsnel in je A–Z-lijst."
+        },
+        "02-qr-dark": {
+          "badge": "HOOG CONTRAST QR",
+          "phoneTitle": "Overal moeiteloos scannen",
+          "phoneSubtitle": "Scherpe vCard 3.0-codes op volledig scherm — zonder internet.",
+          "tabletTitle": "QR op volledig scherm voor directe scans",
+          "tabletSubtitle": "Contrastrijke donkere vCard 3.0-codes werken met elke camera-app."
+        },
+        "03-qr-branded": {
+          "badge": "HELEMAAL VAN JOU",
+          "phoneTitle": "Eigen kleuren, foto’s & logo’s",
+          "phoneSubtitle": "Voeg je kleurenpalet, profielfoto en centraal QR-logo toe.",
+          "tabletTitle": "Ontwerp digitale visitekaartjes in jouw stijl",
+          "tabletSubtitle": "Combineer eigen kleuren, afgeronde QR-modules, foto en logo."
+        },
+        "04-selective-share": {
+          "badge": "PRIVACY VOOROP",
+          "phoneTitle": "Deel alleen wat jij kiest",
+          "phoneSubtitle": "Schakel nummers, e-mails of links per stuk in of uit voor het delen.",
+          "tabletTitle": "Volledige controle over elk veld",
+          "tabletSubtitle": "Kies precies welke contactgegevens in je vCard QR-code komen."
+        },
+        "05-customize": {
+          "badge": "STIJL TOT IN DETAIL",
+          "phoneTitle": "Pas elke kleur en vorm aan",
+          "phoneSubtitle": "Kleurenwiel, hex-codes, Material 3-paletten en vloeiende QR-stijlen.",
+          "tabletTitle": "Perfecte kleuren met Material 3-paletten",
+          "tabletSubtitle": "Kies exacte kaart- en QR-kleuren met wiel, hex en tinten."
+        },
+        "06-settings": {
+          "badge": "FLEXIBEL & OFFLINE",
+          "phoneTitle": "Afgestemd op jouw routine",
+          "phoneSubtitle": "Kaart automatisch openen, 8 talen, thema’s en lokale back-up.",
+          "tabletTitle": "Snelle standaarden, thema’s en lokale back-up",
+          "tabletSubtitle": "Open je hoofdkaart direct bij start, kies uit 8 talen en exporteer."
+        }
+      }
+    },
+    "pl-PL": {
+      "featureGraphic": {
+        "title": "Contact Quick Share",
+        "tagline": "Udostępniaj kontakty w kilka sekund dzięki kodom QR.",
+        "pillars": "100% offline • Bez reklam • Open source • vCard 3.0"
+      },
+      "slides": {
+        "01-home": {
+          "badge": "NATYCHMIASTOWY DOSTĘP",
+          "phoneTitle": "Wizytówki i kontakty jednym dotknięciem",
+          "phoneSubtitle": "Przypnij wizytówki nad przeszukiwalną listą kontaktów A–Z.",
+          "tabletTitle": "Twoje wizytówki i kontakty zawsze pod ręką",
+          "tabletSubtitle": "Błyskawiczny dostęp do własnych wizytówek i książki kontaktów A–Z."
+        },
+        "02-qr-dark": {
+          "badge": "WYRAŹNY KOD QR",
+          "phoneTitle": "Skanuj bez wysiłku wszędzie",
+          "phoneSubtitle": "Czytelne kody vCard 3.0 w trybie ciemnym — bez internetu.",
+          "tabletTitle": "Pełnoekranowy kod QR do szybkich skanów",
+          "tabletSubtitle": "Kontrastowe kody vCard 3.0 działają z każdym aparatem w telefonie."
+        },
+        "03-qr-branded": {
+          "badge": "W TWOIM STYLU",
+          "phoneTitle": "Własne kolory, zdjęcia i logo",
+          "phoneSubtitle": "Dodaj swoją paletę, zdjęcie oraz centralne logo w kodzie QR.",
+          "tabletTitle": "Twórz cyfrowe wizytówki dopasowane do marki",
+          "tabletSubtitle": "Łącz własne kolory, zaokrąglone moduły QR, zdjęcie i logo w środku."
+        },
+        "04-selective-share": {
+          "badge": "PRYWATNOŚĆ NA START",
+          "phoneTitle": "Udostępniaj tylko to, co chcesz",
+          "phoneSubtitle": "Włączaj lub ukrywaj numery, e-maile i linki przed pokazaniem QR.",
+          "tabletTitle": "Pełna kontrola nad każdym polem",
+          "tabletSubtitle": "Wybierz dokładnie, które dane trafią do wizytówki vCard."
+        },
+        "05-customize": {
+          "badge": "DOPRACOWANY WYGLĄD",
+          "phoneTitle": "Dostosuj każdy kolor i kształt",
+          "phoneSubtitle": "Koło barw, kody hex, palety Material 3 i style modułów QR.",
+          "tabletTitle": "Dobieraj barwy z paletami Material 3",
+          "tabletSubtitle": "Ustaw dokładne kolory karty i QR za pomocą koła barw oraz hex."
+        },
+        "06-settings": {
+          "badge": "ELASTYCZNA I OFFLINE",
+          "phoneTitle": "Dopasowana do Twojej pracy",
+          "phoneSubtitle": "Automatyczne otwieranie karty, 8 języków, motywy i kopia lokalna.",
+          "tabletTitle": "Domyślne pola, motywy i lokalna kopia",
+          "tabletSubtitle": "Otwieraj główną kartę przy starcie, wybierz z 8 języków i eksportuj."
+        }
+      }
+    }
+  }
+}

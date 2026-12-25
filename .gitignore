@@ -46,6 +46,7 @@ app.*.map.json
 
 # Android
 android/.gradle/
+android/build/
 android/local.properties
 android/app/local.properties
 android/*.keystore
@@ -65,3 +66,20 @@ ios/Pods/
 # Windows
 Thumbs.db
 ehthumbs.db
+
+# Generated store deliverables (regenerate via bash design/store/tools/generate-store-assets.sh)
+**/__pycache__/
+design/store/.build/
+design/store/google-play/
+design/store/apple-app-store/
+
+# Store API credentials (NEVER commit!)
+design/store/tools/stores.env
+*.p8
+*service-account*.json
+
+# Local release outputs and signing files (NEVER commit!)
+/dist/
+*.mobileprovision
+*.provisionprofile
+android-signing.env

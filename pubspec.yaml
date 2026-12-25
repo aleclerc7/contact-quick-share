@@ -5,16 +5,19 @@ description: >
   One- or two-tap fast — ideal for networking events, business cards, and
   everyday use. No accounts, no cloud, no internet required.
 publish_to: 'none'
-version: 1.1.0+5
+version: 1.2.0+6
 
 environment:
   sdk: ^3.10.4
+  flutter: '>=3.47.0'
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  material_ui: ^1.0.0
+  cupertino_ui: ^1.0.0
   intl: ^0.20.2
   characters: ^1.4.0
   cupertino_icons: ^1.0.8
@@ -25,37 +28,37 @@ dependencies:
 
   # Data & storage
   diacritic: ^0.1.6
-  flutter_contacts: ^2.0.1
-  shared_preferences: ^2.3.3
+  flutter_contacts: ^2.6.4
+  shared_preferences: ^2.5.6
   alphabet_list_view: ^1.2.1
-  sqflite: ^2.4.2
+  sqflite: ^2.4.8
   path: ^1.9.0
-  path_provider: ^2.1.0
+  path_provider: ^2.1.7
   uuid: ^4.5.0
 
   # QR & sharing
   vcard_dart: ^2.1.0
   pretty_qr_code: ^3.6.0
   qr: ^3.0.0
-  flex_color_picker: ^3.8.0
-  share_plus: ^12.0.0
-  file_picker: ^10.0.0
-  image_picker: ^1.0.7
+  flex_color_picker: ^4.0.0
+  share_plus: ^13.3.1
+  file_picker: ^13.6.3
+  image_picker: ^1.2.4
   image: ^4.8.0
-  url_launcher: ^6.3.1
+  url_launcher: ^6.3.3
 
   # Navigation
   go_router: ^14.0.0
 
   # Theming
-  dynamic_color: ^1.8.1
+  dynamic_color: ^2.1.0
 
   # Markdown rendering
-  flutter_markdown_plus: ^1.0.7
+  flutter_markdown_plus: ^1.1.0
 
   # UI effects
   confetti: ^0.8.0
-  package_info_plus: ^9.0.1
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_test:

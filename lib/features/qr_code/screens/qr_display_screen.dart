@@ -2,7 +2,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 import '../../settings/services/default_appearance_resolver.dart';
 import '../models/qr_display_payload.dart';
@@ -72,6 +73,12 @@ class _QrDisplayScreenState extends State<QrDisplayScreen> {
     );
     final textColor = widget.resolver.resolveTextColor(_payload.textColor);
 
+    final overlayStyle = _isEditMode
+        ? (Theme.of(context).brightness == Brightness.dark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark)
+        : qrSystemUiOverlayStyleFor(backgroundColor);
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -82,35 +89,39 @@ class _QrDisplayScreenState extends State<QrDisplayScreen> {
           Navigator.of(context).pop();
         }
       },
-      child: Scaffold(
-        appBar: null,
-        backgroundColor: _isEditMode ? null : backgroundColor,
-        body: Stack(
-          children: [
-            GestureDetector(
-              onTap: _isEditMode ? null : _toggleMode,
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
-                child: _isEditMode && widget.editContentBuilder != null
-                    ? KeyedSubtree(
-                        key: const ValueKey('edit'),
-                        child: widget.editContentBuilder!(context, _onDone),
-                      )
-                    : QrDisplayView(
-                        key: const ValueKey('qr'),
-                        payload: _payload,
-                        resolver: widget.resolver,
-                        expansionScopeId: 'qr_display_screen',
-                      ),
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: overlayStyle,
+        child: Scaffold(
+          appBar: null,
+          resizeToAvoidBottomInset: _isEditMode,
+          backgroundColor: _isEditMode ? null : backgroundColor,
+          body: Stack(
+            children: [
+              GestureDetector(
+                onTap: _isEditMode ? null : _toggleMode,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  child: _isEditMode && widget.editContentBuilder != null
+                      ? KeyedSubtree(
+                          key: const ValueKey('edit'),
+                          child: widget.editContentBuilder!(context, _onDone),
+                        )
+                      : QrDisplayView(
+                          key: const ValueKey('qr'),
+                          payload: _payload,
+                          resolver: widget.resolver,
+                          expansionScopeId: 'qr_display_screen',
+                        ),
+                ),
               ),
-            ),
-            if (!_isEditMode)
-              QrCloseButton(
-                backgroundColor: backgroundColor,
-                iconColor: textColor,
-                onTap: widget.onClose ?? () => Navigator.of(context).pop(),
-              ),
-          ],
+              if (!_isEditMode)
+                QrCloseButton(
+                  backgroundColor: backgroundColor,
+                  iconColor: textColor,
+                  onTap: widget.onClose ?? () => Navigator.of(context).pop(),
+                ),
+            ],
+          ),
         ),
       ),
     );

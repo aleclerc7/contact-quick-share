@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:file_picker/file_picker.dart';
@@ -44,15 +44,24 @@ class SettingsScreen extends ConsumerWidget {
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => Center(child: Text(loc.errorGeneric(e.toString()))),
           data: (settings) {
+            final colorScheme = Theme.of(context).colorScheme;
             return ListView(
+              padding: const EdgeInsets.only(bottom: 24),
               children: [
                 SettingsSection(
                   title: loc.sharing,
                   children: [
                     ListTile(
-                      title: Text(loc.defaultShareFields),
+                      leading: _settingsIconBadge(
+                        colorScheme,
+                        Icons.tune_rounded,
+                      ),
+                      title: Text(
+                        loc.defaultShareFields,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
                       subtitle: Text(loc.defaultShareFieldsSubtitle),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute<void>(
@@ -67,9 +76,16 @@ class SettingsScreen extends ConsumerWidget {
                   title: loc.appearance,
                   children: [
                     ListTile(
-                      title: Text(loc.defaultQrCodeStyle),
+                      leading: _settingsIconBadge(
+                        colorScheme,
+                        Icons.qr_code_2_rounded,
+                      ),
+                      title: Text(
+                        loc.defaultQrCodeStyle,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
                       subtitle: Text(loc.defaultQrCodeStyleSubtitle),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute<void>(
@@ -84,66 +100,126 @@ class SettingsScreen extends ConsumerWidget {
                   title: loc.application,
                   children: [
                     ListTile(
-                      title: Text(loc.language),
+                      leading: _settingsIconBadge(
+                        colorScheme,
+                        Icons.language_rounded,
+                      ),
+                      title: Text(
+                        loc.language,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
                       subtitle: Text(_localeLabel(context, settings.locale)),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () {
                         _showLanguagePicker(context, ref, settings);
                       },
                     ),
-                    ListTile(
-                      title: Text(loc.theme),
-                      subtitle: Text(
-                        _themeModeLabel(context, settings.themeMode),
-                      ),
-                    ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: SegmentedButton<ThemeMode>(
-                        segments: [
-                          ButtonSegment(
-                            value: ThemeMode.system,
-                            label: Text(loc.themeAuto),
-                            icon: const Icon(Icons.brightness_auto),
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              _settingsIconBadge(
+                                colorScheme,
+                                Icons.brightness_6_outlined,
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      loc.theme,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyLarge
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                    ),
+                                    Text(
+                                      _themeModeLabel(
+                                        context,
+                                        settings.themeMode,
+                                      ),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            color: colorScheme.onSurfaceVariant,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                          ButtonSegment(
-                            value: ThemeMode.light,
-                            label: Text(loc.themeLight),
-                            icon: const Icon(Icons.light_mode),
-                          ),
-                          ButtonSegment(
-                            value: ThemeMode.dark,
-                            label: Text(loc.themeDark),
-                            icon: const Icon(Icons.dark_mode),
+                          const SizedBox(height: 12),
+                          SizedBox(
+                            width: double.infinity,
+                            child: SegmentedButton<ThemeMode>(
+                              segments: [
+                                ButtonSegment(
+                                  value: ThemeMode.system,
+                                  label: Text(loc.themeAuto),
+                                  icon: const Icon(Icons.brightness_auto),
+                                ),
+                                ButtonSegment(
+                                  value: ThemeMode.light,
+                                  label: Text(loc.themeLight),
+                                  icon: const Icon(Icons.light_mode),
+                                ),
+                                ButtonSegment(
+                                  value: ThemeMode.dark,
+                                  label: Text(loc.themeDark),
+                                  icon: const Icon(Icons.dark_mode),
+                                ),
+                              ],
+                              selected: {settings.themeMode},
+                              onSelectionChanged: (selected) {
+                                final mode = selected.first;
+                                ref
+                                    .read(settingsNotifierProvider.notifier)
+                                    .updateSettings(
+                                      settings.copyWith(themeMode: mode),
+                                    );
+                              },
+                            ),
                           ),
                         ],
-                        selected: {settings.themeMode},
-                        onSelectionChanged: (selected) {
-                          final mode = selected.first;
-                          ref
-                              .read(settingsNotifierProvider.notifier)
-                              .updateSettings(
-                                settings.copyWith(themeMode: mode),
-                              );
-                        },
                       ),
                     ),
                     ListTile(
-                      title: Text(loc.colorTheme),
+                      leading: _settingsIconBadge(
+                        colorScheme,
+                        Icons.palette_outlined,
+                      ),
+                      title: Text(
+                        loc.colorTheme,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
                       subtitle: Text(_colorThemeSubtitle(context, settings)),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           ..._colorThemeSwatches(context, settings),
-                          const Icon(Icons.chevron_right),
+                          const Icon(Icons.chevron_right_rounded),
                         ],
                       ),
                       onTap: () =>
                           _showColorThemePicker(context, ref, settings),
                     ),
-                    const SizedBox(height: 16),
                     ListTile(
-                      title: Text(loc.autoOpenCardOnLaunch),
+                      leading: _settingsIconBadge(
+                        colorScheme,
+                        Icons.bolt_rounded,
+                      ),
+                      title: Text(
+                        loc.autoOpenCardOnLaunch,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
                       subtitle: asyncCards.when(
                         data: (cards) {
                           final cardId = settings.autoOpenCardId;
@@ -164,7 +240,7 @@ class SettingsScreen extends ConsumerWidget {
                         loading: () => Text(loc.loading),
                         error: (err, stack) => Text(loc.errorLoadingCards),
                       ),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => _showAutoOpenPicker(context, ref, settings),
                     ),
                   ],
@@ -173,15 +249,29 @@ class SettingsScreen extends ConsumerWidget {
                   title: loc.backup,
                   children: [
                     ListTile(
-                      title: Text(loc.export),
+                      leading: _settingsIconBadge(
+                        colorScheme,
+                        Icons.upload_file_outlined,
+                      ),
+                      title: Text(
+                        loc.export,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
                       subtitle: Text(loc.exportSubtitle),
-                      trailing: const Icon(Icons.upload_file),
+                      trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => _showExportDialog(context, ref),
                     ),
                     ListTile(
-                      title: Text(loc.import),
+                      leading: _settingsIconBadge(
+                        colorScheme,
+                        Icons.download_outlined,
+                      ),
+                      title: Text(
+                        loc.import,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
                       subtitle: Text(loc.importSubtitle),
-                      trailing: const Icon(Icons.download),
+                      trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => _importBackup(context, ref),
                     ),
                   ],
@@ -190,9 +280,16 @@ class SettingsScreen extends ConsumerWidget {
                   title: loc.about,
                   children: [
                     ListTile(
-                      title: Text(loc.shareAppLink),
+                      leading: _settingsIconBadge(
+                        colorScheme,
+                        Icons.share_outlined,
+                      ),
+                      title: Text(
+                        loc.shareAppLink,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
                       subtitle: Text(loc.shareAppLinkSubtitle),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute<void>(
@@ -210,14 +307,28 @@ class SettingsScreen extends ConsumerWidget {
                       },
                     ),
                     ListTile(
-                      title: Text(loc.privacyPolicy),
-                      trailing: const Icon(Icons.open_in_new),
+                      leading: _settingsIconBadge(
+                        colorScheme,
+                        Icons.privacy_tip_outlined,
+                      ),
+                      title: Text(
+                        loc.privacyPolicy,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
+                      trailing: const Icon(Icons.open_in_new_rounded, size: 18),
                       onTap: () => _openPrivacyPolicyUrl(context),
                     ),
                     ListTile(
-                      title: Text(loc.license),
+                      leading: _settingsIconBadge(
+                        colorScheme,
+                        Icons.description_outlined,
+                      ),
+                      title: Text(
+                        loc.license,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
                       subtitle: Text(loc.licenseSubtitle),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute<void>(
@@ -233,6 +344,18 @@ class SettingsScreen extends ConsumerWidget {
           },
         ),
       ),
+    );
+  }
+
+  static Widget _settingsIconBadge(ColorScheme colorScheme, IconData icon) {
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: colorScheme.primaryContainer.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Icon(icon, size: 20, color: colorScheme.onPrimaryContainer),
     );
   }
 
@@ -330,19 +453,25 @@ class SettingsScreen extends ConsumerWidget {
     final loc = AppLocalizations.of(context)!;
     showModalBottomSheet<void>(
       context: context,
+      showDragHandle: true,
       isScrollControlled: true,
       builder: (sheetContext) {
+        final colorScheme = Theme.of(sheetContext).colorScheme;
         final maxHeight = MediaQuery.of(sheetContext).size.height * 0.7;
         return SafeArea(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: maxHeight),
             child: SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: 12),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   ListTile(
                     leading: const Icon(Icons.brightness_auto),
                     title: Text(loc.systemDefault),
+                    trailing: settings.locale == null
+                        ? Icon(Icons.check_rounded, color: colorScheme.primary)
+                        : null,
                     selected: settings.locale == null,
                     onTap: () {
                       ref
@@ -352,20 +481,27 @@ class SettingsScreen extends ConsumerWidget {
                     },
                   ),
                   const Divider(height: 1),
-                  ...SupportedLocales.locales.map(
-                    (locale) => ListTile(
+                  ...SupportedLocales.locales.map((locale) {
+                    final isSelected =
+                        settings.locale?.languageCode == locale.languageCode;
+                    return ListTile(
                       leading: const Icon(Icons.language),
                       title: Text(SupportedLocales.displayName(locale)),
-                      selected:
-                          settings.locale?.languageCode == locale.languageCode,
+                      trailing: isSelected
+                          ? Icon(
+                              Icons.check_rounded,
+                              color: colorScheme.primary,
+                            )
+                          : null,
+                      selected: isSelected,
                       onTap: () {
                         ref
                             .read(settingsNotifierProvider.notifier)
                             .updateSettings(settings.copyWith(locale: locale));
                         Navigator.of(sheetContext).pop();
                       },
-                    ),
-                  ),
+                    );
+                  }),
                 ],
               ),
             ),
@@ -663,16 +799,14 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   Future<void> _importBackup(BuildContext context, WidgetRef ref) async {
-    final pickerResult = await FilePicker.platform.pickFiles(
+    final files = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['json'],
     );
-    if (pickerResult == null ||
-        pickerResult.files.isEmpty ||
-        pickerResult.files.single.path == null) {
+    if (files.isEmpty || files.single.path == null) {
       return;
     }
-    final path = pickerResult.files.single.path!;
+    final path = files.single.path!;
 
     BackupData backup;
     try {
@@ -779,13 +913,16 @@ class SettingsScreen extends ConsumerWidget {
     final cards = ref.read(businessCardsListNotifierProvider).valueOrNull ?? [];
     showModalBottomSheet<void>(
       context: context,
+      showDragHandle: true,
       isScrollControlled: true,
       builder: (sheetContext) {
+        final colorScheme = Theme.of(sheetContext).colorScheme;
         final maxHeight = MediaQuery.of(sheetContext).size.height * 0.7;
         return SafeArea(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: maxHeight),
             child: SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: 12),
               child: Consumer(
                 builder: (context, ref, _) {
                   return Column(
@@ -794,6 +931,12 @@ class SettingsScreen extends ConsumerWidget {
                       ListTile(
                         leading: const Icon(Icons.block_outlined),
                         title: Text(AppLocalizations.of(sheetContext)!.none),
+                        trailing: settings.autoOpenCardId == null
+                            ? Icon(
+                                Icons.check_rounded,
+                                color: colorScheme.primary,
+                              )
+                            : null,
                         selected: settings.autoOpenCardId == null,
                         onTap: () {
                           ref
@@ -805,6 +948,7 @@ class SettingsScreen extends ConsumerWidget {
                         },
                       ),
                       const Divider(height: 1),
+                      const SizedBox(height: 6),
                       ...cards.map(
                         (card) => Padding(
                           padding: const EdgeInsets.symmetric(

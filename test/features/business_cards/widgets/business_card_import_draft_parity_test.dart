@@ -8,7 +8,7 @@ import 'package:contact_quick_share/features/business_cards/widgets/business_car
     show BusinessCardDataTab, BusinessCardDataTabState;
 import 'package:contact_quick_share/features/qr_code/models/qr_appearance.dart';
 import 'package:contact_quick_share/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:flutter_test/flutter_test.dart';
 

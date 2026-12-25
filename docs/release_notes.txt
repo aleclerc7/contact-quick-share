@@ -1,0 +1,47 @@
+<en-US>
+What's new in 1.1.0
+- Create business cards from your existing contacts, and duplicate cards when you need a copy. Delete a card from the menu when you're done.
+- Clearer QR details (no repeated phone or email), cleaner PNGs with transparency, and a tidier field picker at the bottom of the screen.
+</en-US>
+
+<de-DE>
+Neu in 1.1.0
+- Visitenkarten aus bestehenden Kontakten erstellen und Karten duplizieren, wenn Sie eine Kopie brauchen. Löschen Sie eine Karte im Menü, wenn Sie fertig sind.
+- Klarere QR-Details (Telefon und E-Mail nicht doppelt), sauberere PNGs mit Transparenz und eine übersichtlichere Feldauswahl am unteren Bildschirmrand.
+</de-DE>
+
+<es-ES>
+Novedades de la 1.1.0
+- Crea tarjetas de contacto a partir de tus contactos y duplica tarjetas cuando necesites una copia. Elimina una tarjeta desde el menú cuando termines.
+- Detalles del QR más claros (sin teléfono ni correo repetidos), PNG con transparencia más limpios y selector de campos más ordenado en la parte inferior de la pantalla.
+</es-ES>
+
+<fr-FR>
+Nouveautés de la version 1.1.0
+- Créez des cartes de visite à partir de vos contacts et dupliquez une carte lorsque vous voulez une copie. Supprimez une carte depuis le menu lorsque vous n’en avez plus besoin.
+- Détails du QR plus lisibles (téléphone et e-mail non répétés), PNG avec transparence plus propres et sélecteur de champs plus soigné en bas de l’écran.
+</fr-FR>
+
+<it-IT>
+Novità della 1.1.0
+- Crea biglietti da visita dai contatti esistenti e duplica le schede quando ti serve una copia. Elimina una scheda dal menu quando hai finito.
+- Dettagli del QR più chiari (nessun telefono o e-mail ripetuti), PNG trasparenti più puliti e selettore campi più ordinato in fondo allo schermo.
+</it-IT>
+
+<nl-NL>
+Nieuw in 1.1.0
+- Maak visitekaartjes vanuit je bestaande contacten en dupliceer kaarten als je een kopie nodig hebt. Verwijder een kaart via het menu als je klaar bent.
+- Duidelijkere QR-details (telefoon en e-mail niet herhaald), nettere PNG’s met transparantie en een overzichtelijkere veldenkiezer onderaan het scherm.
+</nl-NL>
+
+<pl-PL>
+Nowości w wersji 1.1.0
+- Twórz wizytówki na podstawie istniejących kontaktów i duplikuj karty, gdy potrzebujesz kopii. Usuń kartę z menu, gdy już nie jest potrzebna.
+- Czytelniejsze szczegóły kodu QR (bez powtórzeń numeru telefonu i adresu e-mail), czystsze PNG z przezroczystością oraz porządniejszy wybór pól na dole ekranu.
+</pl-PL>
+
+<pt-BR>
+Novidades da 1.1.0
+- Crie cartões de visita a partir dos seus contatos e duplique cartões quando precisar de uma cópia. Exclua um cartão pelo menu quando quiser.
+- Detalhes do QR mais claros (sem repetir telefone nem e-mail), PNGs transparentes mais limpos e seletor de campos mais organizado na parte inferior da tela.
+</pt-BR>

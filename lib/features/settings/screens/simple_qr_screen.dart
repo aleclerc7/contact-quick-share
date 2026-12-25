@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import 'package:confetti/confetti.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pretty_qr_code/pretty_qr_code.dart';
@@ -189,44 +189,53 @@ class _SimpleQrContentState extends State<_SimpleQrContent> {
         if (didPop) return;
         _onClose(context);
       },
-      child: Scaffold(
-        backgroundColor: backgroundColor,
-        body: GestureDetector(
-          onHorizontalDragEnd: (d) => _onHorizontalDragEnd(context, d),
-          child: Stack(
-            children: [
-              SafeArea(
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: QrLayoutShell(
-                        border: _border,
-                        qrBuilder: (context, qrSize) => _QrCodeArea(
-                          size: qrSize,
-                          data: widget.payload.data,
-                          decoration: decoration,
-                          onTap: () => _openQrActionMenu(context),
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: qrSystemUiOverlayStyleFor(backgroundColor),
+        child: Scaffold(
+          resizeToAvoidBottomInset: false,
+          backgroundColor: backgroundColor,
+          body: GestureDetector(
+            onHorizontalDragEnd: (d) => _onHorizontalDragEnd(context, d),
+            child: Stack(
+              children: [
+                SafeArea(
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: QrLayoutShell(
+                          border: _border,
+                          qrBuilder: (context, qrSize) => _QrCodeArea(
+                            size: qrSize,
+                            data: widget.payload.data,
+                            decoration: decoration,
+                            onTap: () => _openQrActionMenu(context),
+                          ),
+                          contentBuilder:
+                              (context, {required bool isLandscape}) =>
+                                  _buildContentSection(
+                                    context,
+                                    dataType: dataType,
+                                    backgroundColor: backgroundColor,
+                                    textColor: textColor,
+                                    isPortrait: !isLandscape,
+                                  ),
                         ),
-                        contentBuilder:
-                            (context, {required bool isLandscape}) =>
-                                _buildContentSection(
-                                  context,
-                                  dataType: dataType,
-                                  backgroundColor: backgroundColor,
-                                  textColor: textColor,
-                                  isPortrait: !isLandscape,
-                                ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              QrCloseButton(
-                backgroundColor: backgroundColor,
-                iconColor: textColor,
-                onTap: () => _onClose(context),
-              ),
-            ],
+                QrCloseButton(
+                  backgroundColor: backgroundColor,
+                  iconColor: textColor,
+                  onTap: () => _onClose(context),
+                ),
+                QrMoreButton(
+                  backgroundColor: backgroundColor,
+                  iconColor: textColor,
+                  onTap: () => _openQrActionMenu(context),
+                ),
+              ],
+            ),
           ),
         ),
       ),

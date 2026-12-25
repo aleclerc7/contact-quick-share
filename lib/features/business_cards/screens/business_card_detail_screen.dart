@@ -2,7 +2,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -39,28 +40,26 @@ class _BusinessCardDetailScreenState
   late bool _isEditMode;
   BusinessCard? _initialCardWhenEditMode;
   final _dataTabKey = GlobalKey<BusinessCardDataTabState>();
-  TabController? _editTabController;
+  late final TabController _editTabController;
 
   @override
   void initState() {
     super.initState();
     _isEditMode = widget.cardId == null;
-    if (_isEditMode) {
-      _editTabController = TabController(length: 2, vsync: this);
-      _editTabController!.addListener(_onEditTabChanged);
-    }
+    _editTabController = TabController(length: 2, vsync: this);
+    _editTabController.addListener(_onEditTabChanged);
   }
 
   @override
   void dispose() {
-    _editTabController?.removeListener(_onEditTabChanged);
-    _editTabController?.dispose();
-    _editTabController = null;
+    _editTabController.removeListener(_onEditTabChanged);
+    _editTabController.dispose();
     super.dispose();
   }
 
   void _onEditTabChanged() {
-    if (_editTabController?.index == 1) {
+    if (!_isEditMode) return;
+    if (_editTabController.index == 1) {
       final draft = _dataTabKey.currentState?.getDraftCard();
       if (draft != null) {
         ref
@@ -71,23 +70,20 @@ class _BusinessCardDetailScreenState
   }
 
   void _toggleMode() {
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _isEditMode = !_isEditMode;
       if (!_isEditMode) {
         _initialCardWhenEditMode = null;
-        _editTabController?.removeListener(_onEditTabChanged);
-        _editTabController?.dispose();
-        _editTabController = null;
       }
     });
   }
 
   void _enterEditMode(BusinessCard card) {
+    _editTabController.index = 0;
     setState(() {
       _initialCardWhenEditMode = card;
       _isEditMode = true;
-      _editTabController = TabController(length: 2, vsync: this);
-      _editTabController!.addListener(_onEditTabChanged);
     });
   }
 
@@ -124,7 +120,7 @@ class _BusinessCardDetailScreenState
     final dataDraft = _dataTabKey.currentState?.getDraftCard();
     final toSave = dataDraft ?? card;
     if (!toSave.hasVCardData) {
-      _editTabController?.animateTo(0);
+      _editTabController.animateTo(0);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context)!.cardNeedsData)),
       );
@@ -315,58 +311,68 @@ class _BusinessCardDetailScreenState
   }
 
   Widget _buildContent(BusinessCard card, DefaultAppearanceResolver resolver) {
+    final loc = AppLocalizations.of(context)!;
+    final qrBackgroundColor = resolver.resolveBackgroundColor(
+      card.backgroundColor,
+    );
+    final overlayStyle = _isEditMode
+        ? (Theme.of(context).brightness == Brightness.dark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark)
+        : qrSystemUiOverlayStyleFor(qrBackgroundColor);
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
         await _onBackPressed(card);
       },
-      child: Scaffold(
-        appBar: null,
-        backgroundColor: _isEditMode
-            ? null
-            : resolver.resolveBackgroundColor(card.backgroundColor),
-        body: Stack(
-          children: [
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              child: _isEditMode
-                  ? _EditModeView(
-                      key: const ValueKey('edit'),
-                      card: card,
-                      cardId: widget.cardId,
-                      tabController: _editTabController!,
-                      dataTabKey: _dataTabKey,
-                      onSavePressed: () => _trySave(card),
-                      onDelete: _deleteCard,
-                      onClose: () => _onBackPressed(card),
-                      notifier: ref.read(
-                        businessCardDetailNotifierProvider(
-                          widget.cardId,
-                        ).notifier,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: overlayStyle,
+        child: Scaffold(
+          appBar: null,
+          resizeToAvoidBottomInset: _isEditMode,
+          backgroundColor: _isEditMode ? null : qrBackgroundColor,
+          body: Stack(
+            children: [
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                child: _isEditMode
+                    ? _EditModeView(
+                        key: const ValueKey('edit'),
+                        card: card,
+                        cardId: widget.cardId,
+                        tabController: _editTabController,
+                        dataTabKey: _dataTabKey,
+                        onSavePressed: () => _trySave(card),
+                        onDelete: _deleteCard,
+                        onClose: () => _onBackPressed(card),
+                        notifier: ref.read(
+                          businessCardDetailNotifierProvider(
+                            widget.cardId,
+                          ).notifier,
+                        ),
+                      )
+                    : QrGestureWrapper(
+                        key: const ValueKey('qr'),
+                        payload: _payloadFromCard(card),
+                        resolver: resolver,
+                        expansionScopeId: 'business_card_${card.id}',
+                        onEnterEdit: () => _enterEditMode(card),
+                        onClose: () => _onBackPressed(card),
+                        onShareAsImage: () => _shareAsImage(card),
+                        onShareAsVCard: () => _shareAsVCard(card),
+                        editLabel: loc.editCard,
                       ),
-                    )
-                  : QrGestureWrapper(
-                      key: const ValueKey('qr'),
-                      payload: _payloadFromCard(card),
-                      resolver: resolver,
-                      expansionScopeId: 'business_card_${card.id}',
-                      onEnterEdit: () => _enterEditMode(card),
-                      onClose: () => _onBackPressed(card),
-                      onShareAsImage: () => _shareAsImage(card),
-                      onShareAsVCard: () => _shareAsVCard(card),
-                      editLabel: AppLocalizations.of(context)!.editCard,
-                    ),
-            ),
-            if (!_isEditMode)
-              QrCloseButton(
-                backgroundColor: resolver.resolveBackgroundColor(
-                  card.backgroundColor,
-                ),
-                iconColor: resolver.resolveTextColor(card.textColor),
-                onTap: () => _onBackPressed(card),
               ),
-          ],
+              if (!_isEditMode)
+                QrCloseButton(
+                  backgroundColor: qrBackgroundColor,
+                  iconColor: resolver.resolveTextColor(card.textColor),
+                  onTap: () => _onBackPressed(card),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -398,11 +404,15 @@ class _EditModeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
+    final headerTitle = card.cardName.trim().isNotEmpty
+        ? card.cardName.trim()
+        : (cardId == null ? loc.newBusinessCardTooltip : loc.editCard);
+
     return SafeArea(
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 8, left: 4, right: 8),
+            padding: const EdgeInsets.fromLTRB(4, 6, 12, 4),
             child: Row(
               children: [
                 IconButton(
@@ -410,9 +420,27 @@ class _EditModeView extends StatelessWidget {
                   onPressed: onClose,
                   tooltip: loc.backTooltip,
                 ),
-                const Spacer(),
-                TextButton(
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    headerTitle,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
                   onPressed: () async => await onSavePressed(),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 8,
+                    ),
+                    minimumSize: const Size(0, 38),
+                  ),
                   child: Text(loc.save),
                 ),
               ],
@@ -426,11 +454,7 @@ class _EditModeView extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.person,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
+                    const Icon(Icons.person_outline_rounded, size: 19),
                     const SizedBox(width: 8),
                     Text(loc.data),
                   ],
@@ -441,11 +465,7 @@ class _EditModeView extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.palette,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
+                    const Icon(Icons.palette_outlined, size: 19),
                     const SizedBox(width: 8),
                     Text(loc.appearance),
                   ],

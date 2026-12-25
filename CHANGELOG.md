@@ -52,6 +52,6 @@ Internal limited beta only; no public Git tag or source tree for this version.
 
 - Contact data and app data stored locally on device; no write access to the system address book (see project documentation for details).
 
-[Unreleased]: https://github.com/aleclerc/contact-quick-share/compare/v1.1.0...HEAD
-[1.1.0]: https://github.com/aleclerc/contact-quick-share/releases/tag/v1.1.0
-[1.0.1]: https://github.com/aleclerc/contact-quick-share/releases/tag/v1.0.1
+[Unreleased]: https://github.com/aleclerc7/contact-quick-share/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/aleclerc7/contact-quick-share/releases/tag/v1.1.0
+[1.0.1]: https://github.com/aleclerc7/contact-quick-share/releases/tag/v1.0.1

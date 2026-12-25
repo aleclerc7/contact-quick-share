@@ -169,8 +169,9 @@ class SocialPlatformResolver {
 
     if (label == SocialMediaLabel.custom) {
       final raw = customLabel?.trim() ?? '';
-      if (raw.isEmpty)
+      if (raw.isEmpty) {
         return (null, socialMediaLabelDisplayName(label, loc, null));
+      }
       final matched = _findById(raw);
       if (matched != null) return (matched, null);
       return (null, raw);

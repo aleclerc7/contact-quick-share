@@ -4,9 +4,10 @@
 
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/theme/app_theme.dart';
 import 'core/widgets/initial_route_widget.dart';
 import 'l10n/app_localizations.dart';
 import 'features/settings/providers/debug_theme_provider.dart';
@@ -56,8 +57,8 @@ class ContactQuickShareApp extends ConsumerWidget {
         return MaterialApp(
           onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(colorScheme: light, useMaterial3: true),
-          darkTheme: ThemeData(colorScheme: dark, useMaterial3: true),
+          theme: AppTheme.build(light),
+          darkTheme: AppTheme.build(dark),
           themeMode: themeMode,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,

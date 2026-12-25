@@ -1,0 +1,68 @@
+# Manual mobile build for Android and iOS. Does not tag or upload to stores.
+# Actions → Mobile release → Run workflow, on the branch to compile.
+# See docs/gitea-release.md.
+
+name: Mobile release
+
+on:
+  workflow_dispatch:
+
+jobs:
+  package-android:
+    runs-on: al2020
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: bash tool/release/package-android.sh
+      - name: Require both artifacts
+        run: |
+          set -euo pipefail
+          version="$(grep -E '^version:' pubspec.yaml | head -1 | sed 's/^version:[[:space:]]*//' | tr -d '\r' | sed 's/[[:space:]]*$//')"
+          version_tag="${version%%+*}"
+          root="dist/android/${version_tag}"
+          for name in \
+            "contact-quick-share-v${version_tag}.apk" \
+            "contact-quick-share-v${version_tag}.aab"
+          do
+            test -f "${root}/${name}" || { echo "Missing ${root}/${name}" >&2; exit 1; }
+            echo "Found ${root}/${name}"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            dist/android/**/*.apk
+            dist/android/**/*.aab
+
+  package-ios:
+    runs-on: macos-arm64
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package
+        env:
+          APPLE_IOS_PROVISIONPROFILE_BASE64: ${{ secrets.APPLE_IOS_PROVISIONPROFILE_BASE64 }}
+        run: bash tool/release/package-ios.sh
+      - name: Require IPA artifact
+        run: |
+          set -euo pipefail
+          version="$(grep -E '^version:' pubspec.yaml | head -1 | sed 's/^version:[[:space:]]*//' | tr -d '\r' | sed 's/[[:space:]]*$//')"
+          version_tag="${version%%+*}"
+          ipa="dist/ios/${version_tag}/contact-quick-share-v${version_tag}.ipa"
+          test -f "${ipa}" || { echo "Missing ${ipa}" >&2; exit 1; }
+          echo "Found ${ipa}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            dist/ios/**/*.ipa

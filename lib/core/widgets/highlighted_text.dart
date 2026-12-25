@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Renders text with a substring in bold + optional highlight styling.
 /// When [highlightBackgroundColor] is set, uses reverse-video style (text = fg, bg = fg).

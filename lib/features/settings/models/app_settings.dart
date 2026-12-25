@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../contacts/models/contact_field_selection.dart';
 import '../../qr_code/models/qr_appearance.dart';

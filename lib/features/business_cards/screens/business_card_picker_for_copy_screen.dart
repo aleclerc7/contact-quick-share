@@ -4,7 +4,7 @@
 
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -42,103 +42,82 @@ class _BusinessCardPickerForCopyScreenState
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
     final searchQuery = _searchController.text.trim();
     final asyncCards = ref.watch(businessCardsListNotifierProvider);
     final includeNotes = !Platform.isIOS;
 
     return Scaffold(
       appBar: AppBar(title: Text(loc.businessCardPickerForCopyTitle)),
-      body: asyncCards.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              loc.errorGeneric(e.toString()),
-              textAlign: TextAlign.center,
+      body: SafeArea(
+        top: false,
+        child: asyncCards.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                loc.errorGeneric(e.toString()),
+                textAlign: TextAlign.center,
+              ),
             ),
           ),
-        ),
-        data: (cards) {
-          final filtered = filterAndSortBusinessCardsForDisplay(
-            cards,
-            searchQuery,
-            includeNotes,
-          );
-          if (filtered.isEmpty) {
+          data: (cards) {
+            final filtered = filterAndSortBusinessCardsForDisplay(
+              cards,
+              searchQuery,
+              includeNotes,
+            );
             return Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
                   child: SearchBar(
                     controller: _searchController,
                     hintText: loc.searchHint,
-                    leading: const Icon(Icons.search),
+                    leading: const Icon(Icons.search_rounded),
                     trailing: _searchController.text.isEmpty
                         ? null
                         : [
                             IconButton(
-                              onPressed: () => _searchController.clear(),
-                              icon: const Icon(Icons.close),
+                              onPressed: _searchController.clear,
+                              icon: const Icon(Icons.close_rounded),
                               tooltip: loc.clearSearchTooltip,
                             ),
                           ],
                   ),
                 ),
                 Expanded(
-                  child: Center(
-                    child: Text(
-                      searchQuery.isEmpty
-                          ? loc.noCardsYet
-                          : loc.noMatchingBusinessCards,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
+                  child: filtered.isEmpty
+                      ? Center(
+                          child: Text(
+                            searchQuery.isEmpty
+                                ? loc.noCardsYet
+                                : loc.noMatchingBusinessCards,
+                            style: Theme.of(context).textTheme.bodyLarge
+                                ?.copyWith(color: colorScheme.onSurfaceVariant),
+                            textAlign: TextAlign.center,
+                          ),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                          itemCount: filtered.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 10),
+                          itemBuilder: (context, index) {
+                            final entry = filtered[index];
+                            return BusinessCardTile(
+                              card: entry.$1,
+                              searchHit: entry.$2,
+                              onTap: () => Navigator.of(context).pop(entry.$1),
+                            );
+                          },
+                        ),
                 ),
               ],
             );
-          }
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: SearchBar(
-                  controller: _searchController,
-                  hintText: loc.searchHint,
-                  leading: const Icon(Icons.search),
-                  trailing: _searchController.text.isEmpty
-                      ? null
-                      : [
-                          IconButton(
-                            onPressed: () => _searchController.clear(),
-                            icon: const Icon(Icons.close),
-                            tooltip: loc.clearSearchTooltip,
-                          ),
-                        ],
-                ),
-              ),
-              Expanded(
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  itemCount: filtered.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
-                  itemBuilder: (context, index) {
-                    final entry = filtered[index];
-                    return BusinessCardTile(
-                      card: entry.$1,
-                      searchHit: entry.$2,
-                      onTap: () => Navigator.of(context).pop(entry.$1),
-                    );
-                  },
-                ),
-              ),
-            ],
-          );
-        },
+          },
+        ),
       ),
     );
   }

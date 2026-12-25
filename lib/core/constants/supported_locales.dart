@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Locales the app supports. Add ARB file (app_XX.arb) when adding a language.
 class SupportedLocales {

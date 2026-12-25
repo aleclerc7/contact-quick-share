@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import 'package:confetti/confetti.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 
@@ -186,27 +186,31 @@ class BusinessCardDataTabState extends State<BusinessCardDataTab> {
     if (a.contact.phones.length != b.contact.phones.length) return true;
     if (a.contact.emails.length != b.contact.emails.length) return true;
     if (a.contact.websites.length != b.contact.websites.length) return true;
-    if (a.contact.socialMedias.length != b.contact.socialMedias.length)
+    if (a.contact.socialMedias.length != b.contact.socialMedias.length) {
       return true;
+    }
     if (a.contact.addresses.length != b.contact.addresses.length) return true;
     for (var i = 0; i < a.contact.phones.length; i++) {
       if (a.contact.phones[i].number != b.contact.phones[i].number) return true;
     }
     for (var i = 0; i < a.contact.emails.length; i++) {
-      if (a.contact.emails[i].address != b.contact.emails[i].address)
+      if (a.contact.emails[i].address != b.contact.emails[i].address) {
         return true;
+      }
     }
     for (var i = 0; i < a.contact.websites.length; i++) {
       if (a.contact.websites[i].url != b.contact.websites[i].url) return true;
     }
     for (var i = 0; i < a.contact.socialMedias.length; i++) {
       if (a.contact.socialMedias[i].username !=
-          b.contact.socialMedias[i].username)
+          b.contact.socialMedias[i].username) {
         return true;
+      }
     }
     for (var i = 0; i < a.contact.addresses.length; i++) {
-      if (a.contact.addresses[i].formatted != b.contact.addresses[i].formatted)
+      if (a.contact.addresses[i].formatted != b.contact.addresses[i].formatted) {
         return true;
+      }
     }
     final aBday = a.contact.events
         .where((e) => e.label.label == EventLabel.birthday)
@@ -218,8 +222,9 @@ class BusinessCardDataTabState extends State<BusinessCardDataTab> {
     if (aBday != null && bBday != null) {
       if (aBday.year != bBday.year ||
           aBday.month != bBday.month ||
-          aBday.day != bBday.day)
+          aBday.day != bBday.day) {
         return true;
+      }
     }
     final aNote = a.contact.notes.isNotEmpty ? a.contact.notes.first.note : '';
     final bNote = b.contact.notes.isNotEmpty ? b.contact.notes.first.note : '';
@@ -245,14 +250,18 @@ class BusinessCardDataTabState extends State<BusinessCardDataTab> {
         : '';
 
     _addedNameFields.clear();
-    if ((card.contact.name?.prefix ?? '').isNotEmpty)
+    if ((card.contact.name?.prefix ?? '').isNotEmpty) {
       _addedNameFields.add('prefix');
-    if ((card.contact.name?.middle ?? '').isNotEmpty)
+    }
+    if ((card.contact.name?.middle ?? '').isNotEmpty) {
       _addedNameFields.add('middle');
-    if ((card.contact.name?.suffix ?? '').isNotEmpty)
+    }
+    if ((card.contact.name?.suffix ?? '').isNotEmpty) {
       _addedNameFields.add('suffix');
-    if ((card.contact.name?.nickname ?? '').isNotEmpty)
+    }
+    if ((card.contact.name?.nickname ?? '').isNotEmpty) {
       _addedNameFields.add('nickname');
+    }
 
     _hasDepartment = (org?.departmentName ?? card.displaySubtitle)
         .trim()
@@ -539,27 +548,67 @@ class BusinessCardDataTabState extends State<BusinessCardDataTab> {
     );
   }
 
+  Widget _buildSectionCard(
+    BuildContext context, {
+    required String title,
+    required List<Widget> children,
+  }) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FormSectionTitle(title: title),
+          const SizedBox(height: _titleToContent),
+          ...children,
+        ],
+      ),
+    );
+  }
+
   Widget _buildSectionAddButton({
     required String label,
     required VoidCallback onPressed,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Align(
-      alignment: Alignment.center,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        decoration: BoxDecoration(
-          color: Theme.of(
-            context,
-          ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: TextButton.icon(
-          onPressed: onPressed,
-          icon: const Icon(Icons.add, size: 18),
-          label: Text(label),
-          style: TextButton.styleFrom(
-            visualDensity: VisualDensity.compact,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+      alignment: Alignment.centerLeft,
+      child: Material(
+        color: colorScheme.secondaryContainer.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.add_rounded,
+                  size: 18,
+                  color: colorScheme.onSecondaryContainer,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSecondaryContainer,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -569,6 +618,8 @@ class BusinessCardDataTabState extends State<BusinessCardDataTab> {
   Widget _buildAddButtonsRow(
     List<({String label, VoidCallback onAdd})> buttons,
   ) {
+    if (buttons.isEmpty) return const SizedBox.shrink();
+    final colorScheme = Theme.of(context).colorScheme;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -577,21 +628,35 @@ class BusinessCardDataTabState extends State<BusinessCardDataTab> {
             .map(
               (b) => Padding(
                 padding: const EdgeInsets.only(right: 8),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest
-                        .withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: TextButton.icon(
-                    onPressed: () => b.onAdd(),
-                    icon: const Icon(Icons.add, size: 18),
-                    label: Text(b.label),
-                    style: TextButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
+                child: Material(
+                  color: colorScheme.secondaryContainer.withValues(alpha: 0.65),
+                  borderRadius: BorderRadius.circular(20),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => b.onAdd(),
+                    child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 0,
+                        horizontal: 12,
+                        vertical: 7,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.add_rounded,
+                            size: 16,
+                            color: colorScheme.onSecondaryContainer,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            b.label,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: colorScheme.onSecondaryContainer,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -1043,12 +1108,11 @@ class BusinessCardDataTabState extends State<BusinessCardDataTab> {
     overlay.insert(entry);
   }
 
-  static const _sectionSpacing = 24.0;
+  static const _sectionSpacing = 14.0;
   static const _titleToContent = 12.0;
   static const _fieldSpacing = 12.0;
-  static const _entryRowBottom = 16.0;
-  static const _addButtonToSection = 24.0;
-  static const _deleteButtonTop = 32.0;
+  static const _entryRowBottom = 14.0;
+  static const _deleteButtonTop = 24.0;
 
   /// Shared contentPadding for dense dropdown/TextField rows so they align visually.
   static const _denseFieldPadding = EdgeInsets.symmetric(
@@ -1067,13 +1131,16 @@ class BusinessCardDataTabState extends State<BusinessCardDataTab> {
         constraints: const BoxConstraints(maxWidth: maxFormWidth),
         child: ListView(
           controller: _scrollController,
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
           children: [
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: colorScheme.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+                ),
               ),
               child: TextField(
                 controller: _cardNameController,
@@ -1085,751 +1152,795 @@ class BusinessCardDataTabState extends State<BusinessCardDataTab> {
               ),
             ),
             const SizedBox(height: _sectionSpacing),
-            FormSectionTitle(title: loc.fieldName),
-            const SizedBox(height: _titleToContent),
-            if (_addedNameFields.contains('prefix')) ...[
-              const SizedBox(height: _fieldSpacing),
-              _buildOptionalNameField(
-                controller: _prefixController,
-                focusNode: _prefixFocus,
-                label: loc.honorificPrefix,
-                removeTooltip: loc.removeTooltip,
-                onRemove: () => _removeNameField('prefix'),
-              ),
-            ],
-            const SizedBox(height: _fieldSpacing),
-            TextField(
-              controller: _firstNameController,
-              focusNode: _firstNameFocus,
-              decoration: InputDecoration(labelText: loc.firstName),
-            ),
-            if (_addedNameFields.contains('middle')) ...[
-              const SizedBox(height: _fieldSpacing),
-              _buildOptionalNameField(
-                controller: _middleController,
-                focusNode: _middleFocus,
-                label: loc.additionalNames,
-                removeTooltip: loc.removeTooltip,
-                onRemove: () => _removeNameField('middle'),
-              ),
-            ],
-            const SizedBox(height: _fieldSpacing),
-            TextField(
-              controller: _lastNameController,
-              decoration: InputDecoration(labelText: loc.lastName),
-            ),
-            if (_addedNameFields.contains('suffix')) ...[
-              const SizedBox(height: _fieldSpacing),
-              _buildOptionalNameField(
-                controller: _suffixController,
-                focusNode: _suffixFocus,
-                label: loc.honorificSuffix,
-                removeTooltip: loc.removeTooltip,
-                onRemove: () => _removeNameField('suffix'),
-              ),
-            ],
-            if (_addedNameFields.contains('nickname')) ...[
-              const SizedBox(height: _fieldSpacing),
-              _buildOptionalNameField(
-                controller: _nicknameController,
-                focusNode: _nicknameFocus,
-                label: loc.nickname,
-                removeTooltip: loc.removeTooltip,
-                onRemove: () => _removeNameField('nickname'),
-              ),
-            ],
-            if (_hasBirthday) ...[
-              const SizedBox(height: _fieldSpacing),
-              _buildBirthdayRow(loc),
-            ],
-            const SizedBox(height: _fieldSpacing),
-            _buildAddButtonsRow([
-              if (!_addedNameFields.contains('prefix'))
-                (
-                  label: loc.honorificPrefix,
-                  onAdd: () => _addNameField('prefix', _prefixFocus),
-                ),
-              if (!_addedNameFields.contains('middle'))
-                (
-                  label: loc.additionalNames,
-                  onAdd: () => _addNameField('middle', _middleFocus),
-                ),
-              if (!_addedNameFields.contains('suffix'))
-                (
-                  label: loc.honorificSuffix,
-                  onAdd: () => _addNameField('suffix', _suffixFocus),
-                ),
-              if (!_addedNameFields.contains('nickname'))
-                (
-                  label: loc.nickname,
-                  onAdd: () => _addNameField('nickname', _nicknameFocus),
-                ),
-              if (!_hasBirthday) (label: loc.birthday, onAdd: _addBirthday),
-            ]),
-            const SizedBox(height: _addButtonToSection),
-            FormSectionTitle(title: loc.company),
-            const SizedBox(height: _titleToContent),
-            TextField(
-              controller: _orgController,
-              decoration: InputDecoration(labelText: loc.organization),
-            ),
-            if (_hasJobTitle) ...[
-              const SizedBox(height: _fieldSpacing),
-              TextField(
-                controller: _titleController,
-                focusNode: _titleFocus,
-                decoration: InputDecoration(
-                  labelText: loc.jobTitle,
-                  suffixIcon: IconButton(
-                    icon: const Icon(Icons.delete_outline, size: 18),
-                    onPressed: _removeJobTitle,
-                    tooltip: loc.removeTooltip,
-                    style: IconButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(32, 32),
-                    ),
+            _buildSectionCard(
+              context,
+              title: loc.fieldName,
+              children: [
+                if (_addedNameFields.contains('prefix')) ...[
+                  _buildOptionalNameField(
+                    controller: _prefixController,
+                    focusNode: _prefixFocus,
+                    label: loc.honorificPrefix,
+                    removeTooltip: loc.removeTooltip,
+                    onRemove: () => _removeNameField('prefix'),
                   ),
+                  const SizedBox(height: _fieldSpacing),
+                ],
+                TextField(
+                  controller: _firstNameController,
+                  focusNode: _firstNameFocus,
+                  decoration: InputDecoration(labelText: loc.firstName),
                 ),
-              ),
-            ],
-            if (_hasDepartment) ...[
-              const SizedBox(height: _fieldSpacing),
-              TextField(
-                controller: _departmentController,
-                focusNode: _departmentFocus,
-                decoration: InputDecoration(
-                  labelText: loc.companyUnit,
-                  suffixIcon: IconButton(
-                    icon: const Icon(Icons.delete_outline, size: 18),
-                    onPressed: _removeDepartment,
-                    tooltip: loc.removeTooltip,
-                    style: IconButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(32, 32),
-                    ),
+                if (_addedNameFields.contains('middle')) ...[
+                  const SizedBox(height: _fieldSpacing),
+                  _buildOptionalNameField(
+                    controller: _middleController,
+                    focusNode: _middleFocus,
+                    label: loc.additionalNames,
+                    removeTooltip: loc.removeTooltip,
+                    onRemove: () => _removeNameField('middle'),
                   ),
+                ],
+                const SizedBox(height: _fieldSpacing),
+                TextField(
+                  controller: _lastNameController,
+                  decoration: InputDecoration(labelText: loc.lastName),
                 ),
-              ),
-            ],
-            const SizedBox(height: 12),
-            _buildAddButtonsRow([
-              if (!_hasJobTitle) (label: loc.addJobTitle, onAdd: _addJobTitle),
-              if (!_hasDepartment)
-                (label: loc.addCompanyUnit, onAdd: _addDepartment),
-            ]),
-            const SizedBox(height: _addButtonToSection),
-            FormSectionTitle(title: loc.phoneNumbers),
-            const SizedBox(height: _titleToContent),
-            ...List.generate(_phoneEntries.length, (i) {
-              final e = _phoneEntries[i];
-              final hasError = _invalidPhoneIndex == i;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: _entryRowBottom),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.phone_outlined,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.outline,
+                if (_addedNameFields.contains('suffix')) ...[
+                  const SizedBox(height: _fieldSpacing),
+                  _buildOptionalNameField(
+                    controller: _suffixController,
+                    focusNode: _suffixFocus,
+                    label: loc.honorificSuffix,
+                    removeTooltip: loc.removeTooltip,
+                    onRemove: () => _removeNameField('suffix'),
+                  ),
+                ],
+                if (_addedNameFields.contains('nickname')) ...[
+                  const SizedBox(height: _fieldSpacing),
+                  _buildOptionalNameField(
+                    controller: _nicknameController,
+                    focusNode: _nicknameFocus,
+                    label: loc.nickname,
+                    removeTooltip: loc.removeTooltip,
+                    onRemove: () => _removeNameField('nickname'),
+                  ),
+                ],
+                if (_hasBirthday) ...[
+                  const SizedBox(height: _fieldSpacing),
+                  _buildBirthdayRow(loc),
+                ],
+                const SizedBox(height: _fieldSpacing),
+                _buildAddButtonsRow([
+                  if (!_addedNameFields.contains('prefix'))
+                    (
+                      label: loc.honorificPrefix,
+                      onAdd: () => _addNameField('prefix', _prefixFocus),
                     ),
-                    const SizedBox(width: 8),
-                    SizedBox(
-                      width: _dropdownWidth(context),
-                      child: DropdownButtonFormField<PhoneLabel>(
-                        key: ValueKey(
-                          'phone-$i-${e.label}-${e.customLabel ?? ''}',
-                        ),
-                        initialValue: e.label,
-                        isExpanded: true,
-                        style: TextStyle(
-                          fontWeight: FontWeight.normal,
-                          fontSize:
-                              Theme.of(
-                                context,
-                              ).textTheme.bodyMedium?.fontSize ??
-                              14,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: loc.label,
-                          isDense: true,
-                          contentPadding: _denseFieldPadding,
-                          errorText: hasError ? ' ' : null,
-                        ),
-                        items: VcardLabelOptions.phoneLabels
-                            .map(
-                              (l) => DropdownMenuItem(
-                                value: l,
-                                child: Text(
-                                  VcardLabelOptions.phoneDisplayName(
-                                    l,
-                                    loc,
-                                    e.label == l ? e.customLabel : null,
-                                  ),
-                                ),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (l) async {
-                          if (l != null) {
-                            if (l == PhoneLabel.custom) {
-                              final custom = await _showCustomLabelDialog(
-                                loc.phoneLabel,
-                                e.customLabel,
-                              );
-                              if (!mounted) return;
-                              setState(() {
-                                _phoneEntries[i] = (
-                                  number: e.number,
-                                  label: l,
-                                  customLabel: custom,
-                                  focus: e.focus,
-                                );
-                              });
-                              WidgetsBinding.instance.addPostFrameCallback(
-                                (_) => e.focus.requestFocus(),
-                              );
-                            } else {
-                              setState(() {
-                                _phoneEntries[i] = (
-                                  number: e.number,
-                                  label: l,
-                                  customLabel: null,
-                                  focus: e.focus,
-                                );
-                              });
-                              WidgetsBinding.instance.addPostFrameCallback(
-                                (_) => e.focus.requestFocus(),
-                              );
-                            }
-                          }
-                        },
-                      ),
+                  if (!_addedNameFields.contains('middle'))
+                    (
+                      label: loc.additionalNames,
+                      onAdd: () => _addNameField('middle', _middleFocus),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        controller: e.number,
-                        focusNode: e.focus,
-                        decoration: InputDecoration(
-                          isDense: true,
-                          contentPadding: _denseFieldPadding,
-                          labelText: loc.phone,
-                          errorText: hasError
-                              ? loc.pleaseSpecifyLabelForCustom
-                              : null,
-                        ),
-                        keyboardType: TextInputType.phone,
-                        inputFormatters: [_phoneFormatter],
-                      ),
+                  if (!_addedNameFields.contains('suffix'))
+                    (
+                      label: loc.honorificSuffix,
+                      onAdd: () => _addNameField('suffix', _suffixFocus),
                     ),
-                    IconButton(
-                      onPressed: () => _removePhone(i),
-                      icon: const Icon(Icons.delete_outline, size: 18),
-                      tooltip: loc.removeTooltip,
-                      style: IconButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(32, 32),
-                      ),
+                  if (!_addedNameFields.contains('nickname'))
+                    (
+                      label: loc.nickname,
+                      onAdd: () => _addNameField('nickname', _nicknameFocus),
                     ),
-                  ],
+                  if (!_hasBirthday)
+                    (label: loc.birthday, onAdd: _addBirthday),
+                ]),
+              ],
+            ),
+            const SizedBox(height: _sectionSpacing),
+            _buildSectionCard(
+              context,
+              title: loc.company,
+              children: [
+                TextField(
+                  controller: _orgController,
+                  decoration: InputDecoration(labelText: loc.organization),
                 ),
-              );
-            }),
-            const SizedBox(height: _fieldSpacing),
-            _buildSectionAddButton(label: loc.addPhone, onPressed: _addPhone),
-            const SizedBox(height: _addButtonToSection),
-            FormSectionTitle(title: loc.emailAddresses),
-            const SizedBox(height: _titleToContent),
-            ...List.generate(_emailEntries.length, (i) {
-              final e = _emailEntries[i];
-              final hasError = _invalidEmailIndex == i;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: _entryRowBottom),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.email_outlined,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
-                    const SizedBox(width: 8),
-                    SizedBox(
-                      width: _dropdownWidth(context),
-                      child: DropdownButtonFormField<EmailLabel>(
-                        key: ValueKey(
-                          'email-$i-${e.label}-${e.customLabel ?? ''}',
-                        ),
-                        initialValue: e.label,
-                        isExpanded: true,
-                        style: TextStyle(
-                          fontWeight: FontWeight.normal,
-                          fontSize:
-                              Theme.of(
-                                context,
-                              ).textTheme.bodyMedium?.fontSize ??
-                              14,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: loc.label,
-                          isDense: true,
-                          contentPadding: _denseFieldPadding,
-                          errorText: hasError ? ' ' : null,
-                        ),
-                        items: VcardLabelOptions.emailLabels
-                            .map(
-                              (l) => DropdownMenuItem(
-                                value: l,
-                                child: Text(
-                                  VcardLabelOptions.emailDisplayName(
-                                    l,
-                                    loc,
-                                    e.label == l ? e.customLabel : null,
-                                  ),
-                                ),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (l) async {
-                          if (l != null) {
-                            if (l == EmailLabel.custom) {
-                              final custom = await _showCustomLabelDialog(
-                                loc.emailLabel,
-                                e.customLabel,
-                              );
-                              if (!mounted) return;
-                              setState(() {
-                                _emailEntries[i] = (
-                                  address: e.address,
-                                  label: l,
-                                  customLabel: custom,
-                                  focus: e.focus,
-                                );
-                              });
-                              WidgetsBinding.instance.addPostFrameCallback(
-                                (_) => e.focus.requestFocus(),
-                              );
-                            } else {
-                              setState(() {
-                                _emailEntries[i] = (
-                                  address: e.address,
-                                  label: l,
-                                  customLabel: null,
-                                  focus: e.focus,
-                                );
-                              });
-                              WidgetsBinding.instance.addPostFrameCallback(
-                                (_) => e.focus.requestFocus(),
-                              );
-                            }
-                          }
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        controller: e.address,
-                        focusNode: e.focus,
-                        decoration: InputDecoration(
-                          isDense: true,
-                          contentPadding: _denseFieldPadding,
-                          labelText: loc.email,
-                          errorText: hasError
-                              ? loc.pleaseSpecifyLabelForCustom
-                              : null,
-                        ),
-                        keyboardType: TextInputType.emailAddress,
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => _removeEmail(i),
-                      icon: const Icon(Icons.delete_outline, size: 18),
-                      tooltip: loc.removeTooltip,
-                      style: IconButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(32, 32),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
-            const SizedBox(height: _fieldSpacing),
-            _buildSectionAddButton(label: loc.addEmail, onPressed: _addEmail),
-            const SizedBox(height: _addButtonToSection),
-            FormSectionTitle(title: loc.urls),
-            const SizedBox(height: _titleToContent),
-            ...List.generate(_websiteEntries.length, (i) {
-              final e = _websiteEntries[i];
-              return Padding(
-                padding: const EdgeInsets.only(bottom: _entryRowBottom),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.link,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        controller: e.url,
-                        focusNode: e.focus,
-                        decoration: InputDecoration(
-                          isDense: true,
-                          labelText: loc.url,
-                        ),
-                        keyboardType: TextInputType.url,
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => _removeWebsite(i),
-                      icon: const Icon(Icons.delete_outline, size: 18),
-                      tooltip: loc.removeTooltip,
-                      style: IconButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(32, 32),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
-            const SizedBox(height: _fieldSpacing),
-            _buildSectionAddButton(label: loc.addUrl, onPressed: _addWebsite),
-            const SizedBox(height: _addButtonToSection),
-            FormSectionTitle(title: loc.socialMedia),
-            const SizedBox(height: _titleToContent),
-            ...List.generate(_socialMediaEntries.length, (i) {
-              final e = _socialMediaEntries[i];
-              final hasError = _invalidSocialIndex == i;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: _entryRowBottom),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: _dropdownWidth(context),
-                      child: DropdownButtonFormField<AppSocialPlatform?>(
-                        key: ValueKey(
-                          'social-$i-${e.platform?.id}-${e.customLabel ?? ''}',
-                        ),
-                        initialValue: e.platform,
-                        isExpanded: true,
-                        style: TextStyle(
-                          fontWeight: FontWeight.normal,
-                          fontSize:
-                              Theme.of(
-                                context,
-                              ).textTheme.bodyMedium?.fontSize ??
-                              14,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: loc.platform,
-                          isDense: true,
-                          contentPadding: _denseFieldPadding,
-                          errorText: hasError ? ' ' : null,
-                        ),
-                        items: [
-                          ...SocialPlatformResolver.appPlatforms.map(
-                            (p) => DropdownMenuItem<AppSocialPlatform?>(
-                              value: p,
-                              child: Text(
-                                SocialPlatformResolver.displayName(p),
-                              ),
-                            ),
-                          ),
-                          DropdownMenuItem<AppSocialPlatform?>(
-                            value: null,
-                            child: Text(
-                              e.platform == null &&
-                                      e.customLabel != null &&
-                                      e.customLabel!.isNotEmpty
-                                  ? (e.customLabel == 'Custom'
-                                        ? loc.socialLabelCustom
-                                        : e.customLabel == 'Other'
-                                        ? loc.socialLabelOther
-                                        : e.customLabel!)
-                                  : loc.socialLabelCustom,
-                            ),
-                          ),
-                        ],
-                        onChanged: (selected) async {
-                          if (selected != null) {
-                            setState(() {
-                              _socialMediaEntries[i] = (
-                                username: e.username,
-                                platform: selected,
-                                customLabel: null,
-                                focus: e.focus,
-                              );
-                            });
-                            WidgetsBinding.instance.addPostFrameCallback(
-                              (_) => e.focus.requestFocus(),
-                            );
-                          } else {
-                            final custom = await showDialog<String>(
-                              context: context,
-                              builder: (ctx) {
-                                var controller = TextEditingController(
-                                  text: _socialMediaEntries[i].customLabel,
-                                );
-                                return AlertDialog(
-                                  title: Text(loc.customPlatform),
-                                  content: TextField(
-                                    controller: controller,
-                                    decoration: InputDecoration(
-                                      labelText: loc.platformName,
-                                      hintText: loc.platformNameHint,
-                                    ),
-                                    autofocus: true,
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () => Navigator.pop(ctx, null),
-                                      child: Text(loc.cancel),
-                                    ),
-                                    FilledButton(
-                                      onPressed: () => Navigator.pop(
-                                        ctx,
-                                        controller.text.trim(),
-                                      ),
-                                      child: Text(loc.ok),
-                                    ),
-                                  ],
-                                );
-                              },
-                            );
-                            if (!mounted) return;
-                            if (custom != null) {
-                              setState(() {
-                                _socialMediaEntries[i] = (
-                                  username: e.username,
-                                  platform: null,
-                                  customLabel: custom.isEmpty ? null : custom,
-                                  focus: e.focus,
-                                );
-                              });
-                              WidgetsBinding.instance.addPostFrameCallback(
-                                (_) => e.focus.requestFocus(),
-                              );
-                            }
-                          }
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        controller: e.username,
-                        focusNode: e.focus,
-                        decoration: InputDecoration(
-                          isDense: true,
-                          contentPadding: _denseFieldPadding,
-                          labelText: loc.username,
-                          errorText: hasError
-                              ? loc.pleaseSpecifyLabelForCustom
-                              : null,
-                        ),
-                      ),
-                    ),
-                    if (SocialPlatformResolver.isEncodedAsCustomProperty(
-                          e.platform,
-                          e.customLabel,
-                        ) &&
-                        e.username.text.trim().isNotEmpty)
-                      IconButton(
-                        onPressed: () {
-                          showDialog<void>(
-                            context: context,
-                            builder: (ctx) => AlertDialog(
-                              title: Text(loc.unknownPlatformDialogTitle),
-                              content: Text(loc.unknownPlatformDialogMessage),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(ctx),
-                                  child: Text(loc.ok),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                        icon: Icon(
-                          Icons.info_outline,
-                          size: 18,
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
-                        tooltip: loc.unknownPlatformIndicatorTooltip,
+                if (_hasJobTitle) ...[
+                  const SizedBox(height: _fieldSpacing),
+                  TextField(
+                    controller: _titleController,
+                    focusNode: _titleFocus,
+                    decoration: InputDecoration(
+                      labelText: loc.jobTitle,
+                      suffixIcon: IconButton(
+                        icon: const Icon(Icons.delete_outline, size: 18),
+                        onPressed: _removeJobTitle,
+                        tooltip: loc.removeTooltip,
                         style: IconButton.styleFrom(
                           visualDensity: VisualDensity.compact,
                           padding: EdgeInsets.zero,
                           minimumSize: const Size(32, 32),
                         ),
                       ),
-                    IconButton(
-                      onPressed: () => _removeSocialMedia(i),
-                      icon: const Icon(Icons.delete_outline, size: 18),
-                      tooltip: loc.removeTooltip,
-                      style: IconButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(32, 32),
+                    ),
+                  ),
+                ],
+                if (_hasDepartment) ...[
+                  const SizedBox(height: _fieldSpacing),
+                  TextField(
+                    controller: _departmentController,
+                    focusNode: _departmentFocus,
+                    decoration: InputDecoration(
+                      labelText: loc.companyUnit,
+                      suffixIcon: IconButton(
+                        icon: const Icon(Icons.delete_outline, size: 18),
+                        onPressed: _removeDepartment,
+                        tooltip: loc.removeTooltip,
+                        style: IconButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(32, 32),
+                        ),
                       ),
                     ),
-                  ],
-                ),
-              );
-            }),
-            const SizedBox(height: _fieldSpacing),
-            _buildSectionAddButton(
-              label: loc.addSocialMedia,
-              onPressed: _addSocialMedia,
+                  ),
+                ],
+                const SizedBox(height: 12),
+                _buildAddButtonsRow([
+                  if (!_hasJobTitle)
+                    (label: loc.addJobTitle, onAdd: _addJobTitle),
+                  if (!_hasDepartment)
+                    (label: loc.addCompanyUnit, onAdd: _addDepartment),
+                ]),
+              ],
             ),
-            const SizedBox(height: _addButtonToSection),
-            FormSectionTitle(title: loc.addresses),
-            const SizedBox(height: _titleToContent),
-            ...List.generate(_addressEntries.length, (i) {
-              final e = _addressEntries[i];
-              final hasError = _invalidAddressIndex == i;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: _entryRowBottom),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.location_on_outlined,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.outline,
+            const SizedBox(height: _sectionSpacing),
+            _buildSectionCard(
+              context,
+              title: loc.phoneNumbers,
+              children: [
+                ...List.generate(_phoneEntries.length, (i) {
+                  final e = _phoneEntries[i];
+                  final hasError = _invalidPhoneIndex == i;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: _entryRowBottom),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.phone_outlined,
+                          size: 20,
+                          color: Theme.of(context).colorScheme.outline,
+                        ),
+                        const SizedBox(width: 8),
+                        SizedBox(
+                          width: _dropdownWidth(context),
+                          child: DropdownButtonFormField<PhoneLabel>(
+                            key: ValueKey(
+                              'phone-$i-${e.label}-${e.customLabel ?? ''}',
+                            ),
+                            initialValue: e.label,
+                            isExpanded: true,
+                            style: TextStyle(
+                              fontWeight: FontWeight.normal,
+                              fontSize:
+                                  Theme.of(
+                                    context,
+                                  ).textTheme.bodyMedium?.fontSize ??
+                                  14,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                            decoration: InputDecoration(
+                              labelText: loc.label,
+                              isDense: true,
+                              contentPadding: _denseFieldPadding,
+                              errorText: hasError ? ' ' : null,
+                            ),
+                            items: VcardLabelOptions.phoneLabels
+                                .map(
+                                  (l) => DropdownMenuItem(
+                                    value: l,
+                                    child: Text(
+                                      VcardLabelOptions.phoneDisplayName(
+                                        l,
+                                        loc,
+                                        e.label == l ? e.customLabel : null,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (l) async {
+                              if (l != null) {
+                                if (l == PhoneLabel.custom) {
+                                  final custom = await _showCustomLabelDialog(
+                                    loc.phoneLabel,
+                                    e.customLabel,
+                                  );
+                                  if (!mounted) return;
+                                  setState(() {
+                                    _phoneEntries[i] = (
+                                      number: e.number,
+                                      label: l,
+                                      customLabel: custom,
+                                      focus: e.focus,
+                                    );
+                                  });
+                                  WidgetsBinding.instance.addPostFrameCallback(
+                                    (_) => e.focus.requestFocus(),
+                                  );
+                                } else {
+                                  setState(() {
+                                    _phoneEntries[i] = (
+                                      number: e.number,
+                                      label: l,
+                                      customLabel: null,
+                                      focus: e.focus,
+                                    );
+                                  });
+                                  WidgetsBinding.instance.addPostFrameCallback(
+                                    (_) => e.focus.requestFocus(),
+                                  );
+                                }
+                              }
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            controller: e.number,
+                            focusNode: e.focus,
+                            decoration: InputDecoration(
+                              isDense: true,
+                              contentPadding: _denseFieldPadding,
+                              labelText: loc.phone,
+                              errorText: hasError
+                                  ? loc.pleaseSpecifyLabelForCustom
+                                  : null,
+                            ),
+                            keyboardType: TextInputType.phone,
+                            inputFormatters: [_phoneFormatter],
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => _removePhone(i),
+                          icon: const Icon(Icons.delete_outline, size: 18),
+                          tooltip: loc.removeTooltip,
+                          style: IconButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(32, 32),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    SizedBox(
-                      width: _dropdownWidth(context),
-                      child: DropdownButtonFormField<AddressLabel>(
-                        key: ValueKey(
-                          'address-$i-${e.label}-${e.customLabel ?? ''}',
+                  );
+                }),
+                _buildSectionAddButton(
+                  label: loc.addPhone,
+                  onPressed: _addPhone,
+                ),
+              ],
+            ),
+            const SizedBox(height: _sectionSpacing),
+            _buildSectionCard(
+              context,
+              title: loc.emailAddresses,
+              children: [
+                ...List.generate(_emailEntries.length, (i) {
+                  final e = _emailEntries[i];
+                  final hasError = _invalidEmailIndex == i;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: _entryRowBottom),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.email_outlined,
+                          size: 20,
+                          color: Theme.of(context).colorScheme.outline,
                         ),
-                        initialValue: e.label,
-                        isExpanded: true,
-                        style: TextStyle(
-                          fontWeight: FontWeight.normal,
-                          fontSize:
-                              Theme.of(
-                                context,
-                              ).textTheme.bodyMedium?.fontSize ??
-                              14,
-                          color: Theme.of(context).colorScheme.onSurface,
+                        const SizedBox(width: 8),
+                        SizedBox(
+                          width: _dropdownWidth(context),
+                          child: DropdownButtonFormField<EmailLabel>(
+                            key: ValueKey(
+                              'email-$i-${e.label}-${e.customLabel ?? ''}',
+                            ),
+                            initialValue: e.label,
+                            isExpanded: true,
+                            style: TextStyle(
+                              fontWeight: FontWeight.normal,
+                              fontSize:
+                                  Theme.of(
+                                    context,
+                                  ).textTheme.bodyMedium?.fontSize ??
+                                  14,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                            decoration: InputDecoration(
+                              labelText: loc.label,
+                              isDense: true,
+                              contentPadding: _denseFieldPadding,
+                              errorText: hasError ? ' ' : null,
+                            ),
+                            items: VcardLabelOptions.emailLabels
+                                .map(
+                                  (l) => DropdownMenuItem(
+                                    value: l,
+                                    child: Text(
+                                      VcardLabelOptions.emailDisplayName(
+                                        l,
+                                        loc,
+                                        e.label == l ? e.customLabel : null,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (l) async {
+                              if (l != null) {
+                                if (l == EmailLabel.custom) {
+                                  final custom = await _showCustomLabelDialog(
+                                    loc.emailLabel,
+                                    e.customLabel,
+                                  );
+                                  if (!mounted) return;
+                                  setState(() {
+                                    _emailEntries[i] = (
+                                      address: e.address,
+                                      label: l,
+                                      customLabel: custom,
+                                      focus: e.focus,
+                                    );
+                                  });
+                                  WidgetsBinding.instance.addPostFrameCallback(
+                                    (_) => e.focus.requestFocus(),
+                                  );
+                                } else {
+                                  setState(() {
+                                    _emailEntries[i] = (
+                                      address: e.address,
+                                      label: l,
+                                      customLabel: null,
+                                      focus: e.focus,
+                                    );
+                                  });
+                                  WidgetsBinding.instance.addPostFrameCallback(
+                                    (_) => e.focus.requestFocus(),
+                                  );
+                                }
+                              }
+                            },
+                          ),
                         ),
-                        decoration: InputDecoration(
-                          labelText: loc.label,
-                          isDense: true,
-                          contentPadding: _denseFieldPadding,
-                          errorText: hasError ? ' ' : null,
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            controller: e.address,
+                            focusNode: e.focus,
+                            decoration: InputDecoration(
+                              isDense: true,
+                              contentPadding: _denseFieldPadding,
+                              labelText: loc.email,
+                              errorText: hasError
+                                  ? loc.pleaseSpecifyLabelForCustom
+                                  : null,
+                            ),
+                            keyboardType: TextInputType.emailAddress,
+                          ),
                         ),
-                        items: VcardLabelOptions.addressLabels
-                            .map(
-                              (l) => DropdownMenuItem(
-                                value: l,
-                                child: Text(
-                                  VcardLabelOptions.addressDisplayName(
-                                    l,
-                                    loc,
-                                    e.label == l ? e.customLabel : null,
+                        IconButton(
+                          onPressed: () => _removeEmail(i),
+                          icon: const Icon(Icons.delete_outline, size: 18),
+                          tooltip: loc.removeTooltip,
+                          style: IconButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(32, 32),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+                _buildSectionAddButton(
+                  label: loc.addEmail,
+                  onPressed: _addEmail,
+                ),
+              ],
+            ),
+            const SizedBox(height: _sectionSpacing),
+            _buildSectionCard(
+              context,
+              title: loc.urls,
+              children: [
+                ...List.generate(_websiteEntries.length, (i) {
+                  final e = _websiteEntries[i];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: _entryRowBottom),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.link,
+                          size: 20,
+                          color: Theme.of(context).colorScheme.outline,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            controller: e.url,
+                            focusNode: e.focus,
+                            decoration: InputDecoration(
+                              isDense: true,
+                              labelText: loc.url,
+                            ),
+                            keyboardType: TextInputType.url,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => _removeWebsite(i),
+                          icon: const Icon(Icons.delete_outline, size: 18),
+                          tooltip: loc.removeTooltip,
+                          style: IconButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(32, 32),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+                _buildSectionAddButton(
+                  label: loc.addUrl,
+                  onPressed: _addWebsite,
+                ),
+              ],
+            ),
+            const SizedBox(height: _sectionSpacing),
+            _buildSectionCard(
+              context,
+              title: loc.socialMedia,
+              children: [
+                ...List.generate(_socialMediaEntries.length, (i) {
+                  final e = _socialMediaEntries[i];
+                  final hasError = _invalidSocialIndex == i;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: _entryRowBottom),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: _dropdownWidth(context),
+                          child: DropdownButtonFormField<AppSocialPlatform?>(
+                            key: ValueKey(
+                              'social-$i-${e.platform?.id}-${e.customLabel ?? ''}',
+                            ),
+                            initialValue: e.platform,
+                            isExpanded: true,
+                            style: TextStyle(
+                              fontWeight: FontWeight.normal,
+                              fontSize:
+                                  Theme.of(
+                                    context,
+                                  ).textTheme.bodyMedium?.fontSize ??
+                                  14,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                            decoration: InputDecoration(
+                              labelText: loc.platform,
+                              isDense: true,
+                              contentPadding: _denseFieldPadding,
+                              errorText: hasError ? ' ' : null,
+                            ),
+                            items: [
+                              ...SocialPlatformResolver.appPlatforms.map(
+                                (p) => DropdownMenuItem<AppSocialPlatform?>(
+                                  value: p,
+                                  child: Text(
+                                    SocialPlatformResolver.displayName(p),
                                   ),
                                 ),
                               ),
-                            )
-                            .toList(),
-                        onChanged: (l) async {
-                          if (l != null) {
-                            if (l == AddressLabel.custom) {
-                              final custom = await _showCustomLabelDialog(
-                                loc.addressLabel,
-                                e.customLabel,
-                              );
-                              if (!mounted) return;
-                              setState(() {
-                                _addressEntries[i] = (
-                                  formatted: e.formatted,
-                                  label: l,
-                                  customLabel: custom,
-                                  focus: e.focus,
+                              DropdownMenuItem<AppSocialPlatform?>(
+                                value: null,
+                                child: Text(
+                                  e.platform == null &&
+                                          e.customLabel != null &&
+                                          e.customLabel!.isNotEmpty
+                                      ? (e.customLabel == 'Custom'
+                                            ? loc.socialLabelCustom
+                                            : e.customLabel == 'Other'
+                                            ? loc.socialLabelOther
+                                            : e.customLabel!)
+                                      : loc.socialLabelCustom,
+                                ),
+                              ),
+                            ],
+                            onChanged: (selected) async {
+                              if (selected != null) {
+                                setState(() {
+                                  _socialMediaEntries[i] = (
+                                    username: e.username,
+                                    platform: selected,
+                                    customLabel: null,
+                                    focus: e.focus,
+                                  );
+                                });
+                                WidgetsBinding.instance.addPostFrameCallback(
+                                  (_) => e.focus.requestFocus(),
                                 );
-                              });
-                              WidgetsBinding.instance.addPostFrameCallback(
-                                (_) => e.focus.requestFocus(),
-                              );
-                            } else {
-                              setState(() {
-                                _addressEntries[i] = (
-                                  formatted: e.formatted,
-                                  label: l,
-                                  customLabel: null,
-                                  focus: e.focus,
+                              } else {
+                                final custom = await showDialog<String>(
+                                  context: context,
+                                  builder: (ctx) {
+                                    var controller = TextEditingController(
+                                      text: _socialMediaEntries[i].customLabel,
+                                    );
+                                    return AlertDialog(
+                                      title: Text(loc.customPlatform),
+                                      content: TextField(
+                                        controller: controller,
+                                        decoration: InputDecoration(
+                                          labelText: loc.platformName,
+                                          hintText: loc.platformNameHint,
+                                        ),
+                                        autofocus: true,
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.pop(ctx, null),
+                                          child: Text(loc.cancel),
+                                        ),
+                                        FilledButton(
+                                          onPressed: () => Navigator.pop(
+                                            ctx,
+                                            controller.text.trim(),
+                                          ),
+                                          child: Text(loc.ok),
+                                        ),
+                                      ],
+                                    );
+                                  },
                                 );
-                              });
-                              WidgetsBinding.instance.addPostFrameCallback(
-                                (_) => e.focus.requestFocus(),
-                              );
-                            }
-                          }
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        controller: e.formatted,
-                        focusNode: e.focus,
-                        decoration: InputDecoration(
-                          isDense: true,
-                          contentPadding: _denseFieldPadding,
-                          labelText: loc.address,
-                          errorText: hasError
-                              ? loc.pleaseSpecifyLabelForCustom
-                              : null,
+                                if (!mounted) return;
+                                if (custom != null) {
+                                  setState(() {
+                                    _socialMediaEntries[i] = (
+                                      username: e.username,
+                                      platform: null,
+                                      customLabel: custom.isEmpty
+                                          ? null
+                                          : custom,
+                                      focus: e.focus,
+                                    );
+                                  });
+                                  WidgetsBinding.instance.addPostFrameCallback(
+                                    (_) => e.focus.requestFocus(),
+                                  );
+                                }
+                              }
+                            },
+                          ),
                         ),
-                        maxLines: 2,
-                      ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            controller: e.username,
+                            focusNode: e.focus,
+                            decoration: InputDecoration(
+                              isDense: true,
+                              contentPadding: _denseFieldPadding,
+                              labelText: loc.username,
+                              errorText: hasError
+                                  ? loc.pleaseSpecifyLabelForCustom
+                                  : null,
+                            ),
+                          ),
+                        ),
+                        if (SocialPlatformResolver.isEncodedAsCustomProperty(
+                              e.platform,
+                              e.customLabel,
+                            ) &&
+                            e.username.text.trim().isNotEmpty)
+                          IconButton(
+                            onPressed: () {
+                              showDialog<void>(
+                                context: context,
+                                builder: (ctx) => AlertDialog(
+                                  title: Text(loc.unknownPlatformDialogTitle),
+                                  content: Text(
+                                    loc.unknownPlatformDialogMessage,
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(ctx),
+                                      child: Text(loc.ok),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                            icon: Icon(
+                              Icons.info_outline,
+                              size: 18,
+                              color: Theme.of(context).colorScheme.outline,
+                            ),
+                            tooltip: loc.unknownPlatformIndicatorTooltip,
+                            style: IconButton.styleFrom(
+                              visualDensity: VisualDensity.compact,
+                              padding: EdgeInsets.zero,
+                              minimumSize: const Size(32, 32),
+                            ),
+                          ),
+                        IconButton(
+                          onPressed: () => _removeSocialMedia(i),
+                          icon: const Icon(Icons.delete_outline, size: 18),
+                          tooltip: loc.removeTooltip,
+                          style: IconButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(32, 32),
+                          ),
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      onPressed: () => _removeAddress(i),
-                      icon: const Icon(Icons.delete_outline, size: 18),
-                      tooltip: loc.removeTooltip,
-                      style: IconButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(32, 32),
-                      ),
-                    ),
-                  ],
+                  );
+                }),
+                _buildSectionAddButton(
+                  label: loc.addSocialMedia,
+                  onPressed: _addSocialMedia,
                 ),
-              );
-            }),
-            const SizedBox(height: _fieldSpacing),
-            _buildSectionAddButton(
-              label: loc.addAddress,
-              onPressed: _addAddress,
+              ],
             ),
-            const SizedBox(height: _addButtonToSection),
-            TextField(
-              controller: _notesController,
-              decoration: InputDecoration(
-                labelText: loc.notes,
-                alignLabelWithHint: true,
-              ),
-              maxLines: 3,
-              minLines: 2,
+            const SizedBox(height: _sectionSpacing),
+            _buildSectionCard(
+              context,
+              title: loc.addresses,
+              children: [
+                ...List.generate(_addressEntries.length, (i) {
+                  final e = _addressEntries[i];
+                  final hasError = _invalidAddressIndex == i;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: _entryRowBottom),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.location_on_outlined,
+                          size: 20,
+                          color: Theme.of(context).colorScheme.outline,
+                        ),
+                        const SizedBox(width: 8),
+                        SizedBox(
+                          width: _dropdownWidth(context),
+                          child: DropdownButtonFormField<AddressLabel>(
+                            key: ValueKey(
+                              'address-$i-${e.label}-${e.customLabel ?? ''}',
+                            ),
+                            initialValue: e.label,
+                            isExpanded: true,
+                            style: TextStyle(
+                              fontWeight: FontWeight.normal,
+                              fontSize:
+                                  Theme.of(
+                                    context,
+                                  ).textTheme.bodyMedium?.fontSize ??
+                                  14,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                            decoration: InputDecoration(
+                              labelText: loc.label,
+                              isDense: true,
+                              contentPadding: _denseFieldPadding,
+                              errorText: hasError ? ' ' : null,
+                            ),
+                            items: VcardLabelOptions.addressLabels
+                                .map(
+                                  (l) => DropdownMenuItem(
+                                    value: l,
+                                    child: Text(
+                                      VcardLabelOptions.addressDisplayName(
+                                        l,
+                                        loc,
+                                        e.label == l ? e.customLabel : null,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (l) async {
+                              if (l != null) {
+                                if (l == AddressLabel.custom) {
+                                  final custom = await _showCustomLabelDialog(
+                                    loc.addressLabel,
+                                    e.customLabel,
+                                  );
+                                  if (!mounted) return;
+                                  setState(() {
+                                    _addressEntries[i] = (
+                                      formatted: e.formatted,
+                                      label: l,
+                                      customLabel: custom,
+                                      focus: e.focus,
+                                    );
+                                  });
+                                  WidgetsBinding.instance.addPostFrameCallback(
+                                    (_) => e.focus.requestFocus(),
+                                  );
+                                } else {
+                                  setState(() {
+                                    _addressEntries[i] = (
+                                      formatted: e.formatted,
+                                      label: l,
+                                      customLabel: null,
+                                      focus: e.focus,
+                                    );
+                                  });
+                                  WidgetsBinding.instance.addPostFrameCallback(
+                                    (_) => e.focus.requestFocus(),
+                                  );
+                                }
+                              }
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            controller: e.formatted,
+                            focusNode: e.focus,
+                            decoration: InputDecoration(
+                              isDense: true,
+                              contentPadding: _denseFieldPadding,
+                              labelText: loc.address,
+                              errorText: hasError
+                                  ? loc.pleaseSpecifyLabelForCustom
+                                  : null,
+                            ),
+                            maxLines: 2,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => _removeAddress(i),
+                          icon: const Icon(Icons.delete_outline, size: 18),
+                          tooltip: loc.removeTooltip,
+                          style: IconButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(32, 32),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+                _buildSectionAddButton(
+                  label: loc.addAddress,
+                  onPressed: _addAddress,
+                ),
+              ],
+            ),
+            const SizedBox(height: _sectionSpacing),
+            _buildSectionCard(
+              context,
+              title: loc.notes,
+              children: [
+                TextField(
+                  controller: _notesController,
+                  decoration: InputDecoration(
+                    labelText: loc.notes,
+                    alignLabelWithHint: true,
+                  ),
+                  maxLines: 3,
+                  minLines: 2,
+                ),
+              ],
             ),
             if (widget.onDelete != null) ...[
               const SizedBox(height: _deleteButtonTop),

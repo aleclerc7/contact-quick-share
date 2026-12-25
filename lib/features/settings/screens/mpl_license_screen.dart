@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
@@ -38,16 +38,34 @@ class MplLicenseScreen extends StatelessWidget {
           final padding = MediaQuery.paddingOf(context);
           final theme = Theme.of(context);
           final scheme = theme.colorScheme;
+          final textTheme = theme.textTheme;
           return Markdown(
             data: text,
             padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + padding.bottom),
             selectable: true,
-            styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
+            styleSheet: MarkdownStyleSheet(
+              p: textTheme.bodyMedium,
+              h1: textTheme.headlineMedium,
+              h2: textTheme.titleLarge,
+              h3: textTheme.titleMedium,
+              h4: textTheme.titleSmall,
+              h5: textTheme.bodyLarge,
+              h6: textTheme.bodyMedium,
+              a: textTheme.bodyMedium?.copyWith(color: scheme.primary),
+              listBullet: textTheme.bodyMedium,
+              blockquote: textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
               blockquoteDecoration: BoxDecoration(
                 color: scheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(2),
                 border: Border(
                   left: BorderSide(color: scheme.primary, width: 3),
+                ),
+              ),
+              horizontalRuleDecoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(width: 1, color: scheme.outlineVariant),
                 ),
               ),
             ),

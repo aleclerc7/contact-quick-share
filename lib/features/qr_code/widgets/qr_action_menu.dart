@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 
@@ -44,6 +44,7 @@ class QrActionMenu extends StatelessWidget {
   }) {
     return showModalBottomSheet<void>(
       context: context,
+      showDragHandle: true,
       builder: (sheetContext) {
         void wrap(VoidCallback fn) {
           Navigator.of(sheetContext).pop();
@@ -78,23 +79,23 @@ class QrActionMenu extends StatelessWidget {
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.only(bottom: 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             _MenuItem(
-              icon: Icons.image,
+              icon: Icons.image_outlined,
               label: loc.shareAsImage,
               onTap: onShareAsImage,
             ),
             if (vCard != null)
               _MenuItem(
-                icon: Icons.contact_phone,
+                icon: Icons.contact_phone_outlined,
                 label: loc.shareAsVCard,
                 onTap: vCard,
               ),
             _MenuItem(
-              icon: Icons.text_snippet,
+              icon: Icons.code_rounded,
               label: loc.viewQrDataAsText,
               onTap: onViewQrDataAsText,
             ),
@@ -116,9 +117,21 @@ class _MenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return ListTile(
-      leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
-      title: Text(label),
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: colorScheme.primaryContainer.withValues(alpha: 0.65),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(icon, size: 20, color: colorScheme.primary),
+      ),
+      title: Text(
+        label,
+        style: const TextStyle(fontWeight: FontWeight.w500),
+      ),
       onTap: onTap,
       enabled: onTap != null,
     );

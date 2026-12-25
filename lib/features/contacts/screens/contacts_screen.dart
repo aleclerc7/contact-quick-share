@@ -5,7 +5,7 @@
 import 'dart:async';
 
 import 'package:alphabet_list_view/alphabet_list_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -94,12 +94,14 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen>
   }
 
   void _onSettingsTap() {
+    _searchFocusNode.unfocus();
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (context) => const SettingsScreen()),
     );
   }
 
   void _onContactTap(Contact contact) {
+    _searchFocusNode.unfocus();
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => ContactFieldSelectionScreen(contact: contact),
@@ -107,54 +109,110 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen>
     );
   }
 
+  void _onContactQuickShareTap(Contact contact) {
+    _searchFocusNode.unfocus();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => ContactFieldSelectionScreen(
+          contact: contact,
+          startInQrView: true,
+        ),
+      ),
+    );
+  }
+
   void _showNewBusinessCardOptions() {
+    _searchFocusNode.unfocus();
     final loc = AppLocalizations.of(context)!;
     final cards = ref.read(businessCardsListNotifierProvider).valueOrNull;
     final hasExistingCards = cards != null && cards.isNotEmpty;
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      builder: (context) {
+      builder: (sheetContext) {
+        final colorScheme = Theme.of(sheetContext).colorScheme;
         return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text(
-                  loc.addBusinessCardSheetTitle,
-                  style: Theme.of(context).textTheme.titleMedium,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                  child: Text(
+                    loc.addBusinessCardSheetTitle,
+                    style: Theme.of(sheetContext).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
                 ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.note_add_outlined),
-                title: Text(loc.addBusinessCardStartBlank),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  _openBlankNewCard();
-                },
-              ),
-              if (hasExistingCards)
                 ListTile(
-                  leading: const Icon(Icons.badge_outlined),
-                  title: Text(loc.addBusinessCardFromExistingCard),
+                  leading: _sheetIconBadge(
+                    colorScheme.primaryContainer.withValues(alpha: 0.65),
+                    colorScheme.primary,
+                    Icons.note_add_outlined,
+                  ),
+                  title: Text(
+                    loc.addBusinessCardStartBlank,
+                    style: const TextStyle(fontWeight: FontWeight.w500),
+                  ),
                   onTap: () {
-                    Navigator.of(context).pop();
-                    unawaited(_openBusinessCardPickerForCopy());
+                    Navigator.of(sheetContext).pop();
+                    _openBlankNewCard();
                   },
                 ),
-              ListTile(
-                leading: const Icon(Icons.contact_page_outlined),
-                title: Text(loc.addBusinessCardFromContact),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  unawaited(_onAddFromContactForNewCard());
-                },
-              ),
-            ],
+                if (hasExistingCards)
+                  ListTile(
+                    leading: _sheetIconBadge(
+                      colorScheme.primaryContainer.withValues(alpha: 0.65),
+                      colorScheme.primary,
+                      Icons.badge_outlined,
+                    ),
+                    title: Text(
+                      loc.addBusinessCardFromExistingCard,
+                      style: const TextStyle(fontWeight: FontWeight.w500),
+                    ),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      unawaited(_openBusinessCardPickerForCopy());
+                    },
+                  ),
+                ListTile(
+                  leading: _sheetIconBadge(
+                    colorScheme.primaryContainer.withValues(alpha: 0.65),
+                    colorScheme.primary,
+                    Icons.contact_page_outlined,
+                  ),
+                  title: Text(
+                    loc.addBusinessCardFromContact,
+                    style: const TextStyle(fontWeight: FontWeight.w500),
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    unawaited(_onAddFromContactForNewCard());
+                  },
+                ),
+              ],
+            ),
           ),
         );
       },
+    );
+  }
+
+  static Widget _sheetIconBadge(
+    Color backgroundColor,
+    Color iconColor,
+    IconData icon,
+  ) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(icon, size: 20, color: iconColor),
     );
   }
 
@@ -280,32 +338,49 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen>
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      builder: (context) {
-        final scheme = Theme.of(context).colorScheme;
+      builder: (sheetContext) {
+        final scheme = Theme.of(sheetContext).colorScheme;
         return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.copy_outlined),
-                title: Text(loc.copyBusinessCardFromThisAction),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  _setSeedFromBusinessCardCopy(card);
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.delete_outline, color: scheme.error),
-                title: Text(
-                  loc.deleteCard,
-                  style: TextStyle(color: scheme.error),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: _sheetIconBadge(
+                    scheme.primaryContainer.withValues(alpha: 0.65),
+                    scheme.primary,
+                    Icons.copy_outlined,
+                  ),
+                  title: Text(
+                    loc.copyBusinessCardFromThisAction,
+                    style: const TextStyle(fontWeight: FontWeight.w500),
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    _setSeedFromBusinessCardCopy(card);
+                  },
                 ),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  unawaited(_confirmAndDeleteBusinessCardFromList(card));
-                },
-              ),
-            ],
+                ListTile(
+                  leading: _sheetIconBadge(
+                    scheme.errorContainer.withValues(alpha: 0.7),
+                    scheme.error,
+                    Icons.delete_outline,
+                  ),
+                  title: Text(
+                    loc.deleteCard,
+                    style: TextStyle(
+                      color: scheme.error,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    unawaited(_confirmAndDeleteBusinessCardFromList(card));
+                  },
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -334,15 +409,26 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen>
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      builder: (context) {
+      builder: (sheetContext) {
+        final scheme = Theme.of(sheetContext).colorScheme;
         return SafeArea(
-          child: ListTile(
-            leading: const Icon(Icons.badge_outlined),
-            title: Text(loc.createCardFromContactAction),
-            onTap: () {
-              Navigator.of(context).pop();
-              _setSeedAndOpenNewCardEditor(contact);
-            },
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: ListTile(
+              leading: _sheetIconBadge(
+                scheme.primaryContainer.withValues(alpha: 0.65),
+                scheme.primary,
+                Icons.badge_outlined,
+              ),
+              title: Text(
+                loc.createCardFromContactAction,
+                style: const TextStyle(fontWeight: FontWeight.w500),
+              ),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                _setSeedAndOpenNewCardEditor(contact);
+              },
+            ),
           ),
         );
       },
@@ -350,6 +436,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen>
   }
 
   void _onBusinessCardTap(String cardId) {
+    _searchFocusNode.unfocus();
     Navigator.of(context)
         .push<bool>(
           MaterialPageRoute<bool>(
@@ -420,37 +507,55 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen>
 
   Widget _buildAddCardPlaceholder(BuildContext context, [String? loadError]) {
     final loc = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
+    final isError = loadError != null;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      child: Card(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Material(
+        color: colorScheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(
+            color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: loadError != null ? null : _showNewBusinessCardOptions,
-          borderRadius: BorderRadius.circular(12),
+          onTap: isError ? null : _showNewBusinessCardOptions,
+          borderRadius: BorderRadius.circular(18),
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  loadError != null
-                      ? Icons.error_outline
-                      : Icons.add_circle_outline,
-                  size: 48,
-                  color: loadError != null
-                      ? Theme.of(context).colorScheme.error
-                      : Theme.of(context).colorScheme.primary,
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: isError
+                        ? colorScheme.errorContainer.withValues(alpha: 0.7)
+                        : colorScheme.primaryContainer.withValues(alpha: 0.7),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Icon(
+                    isError ? Icons.error_outline : Icons.badge_outlined,
+                    size: 28,
+                    color: isError ? colorScheme.error : colorScheme.primary,
+                  ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 Text(
                   loadError ?? loc.noCardsYet,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyLarge,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
-                if (loadError == null) ...[
-                  const SizedBox(height: 12),
+                if (!isError) ...[
+                  const SizedBox(height: 16),
                   FilledButton.icon(
                     onPressed: _showNewBusinessCardOptions,
-                    icon: const Icon(Icons.add),
+                    icon: const Icon(Icons.add_rounded, size: 18),
                     label: Text(loc.addBusinessCard),
                   ),
                 ],
@@ -466,26 +571,37 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen>
       AlphabetListViewOptions(
         listOptions: ListOptions(
           physics: const AlwaysScrollableScrollPhysics(),
-          listHeaderBuilder: (ctx, symbol) => Container(
-            height: 50,
-            color: Theme.of(ctx).colorScheme.surface,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Center(
-              child: SizedBox(
-                width: double.infinity,
-                child: Text(
-                  symbol,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
-                    color: Theme.of(ctx).colorScheme.primary,
-                  ),
-                ),
-              ),
-            ),
-          ),
+          listHeaderBuilder: (ctx, symbol) {
+            final colorScheme = Theme.of(ctx).colorScheme;
+            return Container(
+              height: 36,
+              color: colorScheme.surface,
+              padding: const EdgeInsets.fromLTRB(20, 8, 16, 4),
+              alignment: Alignment.centerLeft,
+              child: symbol == '★'
+                  ? Semantics(
+                      label: '★',
+                      child: Icon(
+                        Icons.star_rounded,
+                        size: 17,
+                        color: colorScheme.primary,
+                      ),
+                    )
+                  : Text(
+                      symbol,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                        letterSpacing: 0.4,
+                        color: colorScheme.primary,
+                      ),
+                    ),
+            );
+          },
         ),
         scrollbarOptions: ScrollbarOptions(
+          width: 26,
+          padding: const EdgeInsets.symmetric(vertical: 4),
           symbols: const [
             '★',
             'A',
@@ -518,16 +634,73 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen>
           ],
           symbolBuilder: (ctx, symbol, state) {
             final colorScheme = Theme.of(ctx).colorScheme;
-            final color = state == AlphabetScrollbarItemState.deactivated
-                ? colorScheme.primary.withValues(alpha: 0.4)
-                : colorScheme.primary;
-            return Text(
-              symbol,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: color,
+            final isActive = state == AlphabetScrollbarItemState.active;
+            final isDeactivated =
+                state == AlphabetScrollbarItemState.deactivated;
+            final color = isActive
+                ? colorScheme.onPrimary
+                : isDeactivated
+                ? colorScheme.outlineVariant.withValues(alpha: 0.6)
+                : colorScheme.onSurfaceVariant;
+            return Center(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 120),
+                width: 20,
+                height: 20,
+                alignment: Alignment.center,
+                decoration: isActive
+                    ? BoxDecoration(
+                        color: colorScheme.primary,
+                        shape: BoxShape.circle,
+                      )
+                    : null,
+                child: Text(
+                  symbol,
+                  style: TextStyle(
+                    fontSize: symbol == '★' ? 11 : 10.5,
+                    fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
+                    color: color,
+                    height: 1,
+                  ),
+                ),
               ),
+            );
+          },
+        ),
+        overlayOptions: OverlayOptions(
+          showOverlay: true,
+          alignment: Alignment.center,
+          overlayBuilder: (ctx, symbol) {
+            final colorScheme = Theme.of(ctx).colorScheme;
+            return Container(
+              width: 56,
+              height: 56,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colorScheme.primary,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                    color: colorScheme.primary.withValues(alpha: 0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: symbol == '★'
+                  ? Icon(
+                      Icons.star_rounded,
+                      size: 28,
+                      color: colorScheme.onPrimary,
+                    )
+                  : Text(
+                      symbol,
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w700,
+                        color: colorScheme.onPrimary,
+                      ),
+                    ),
             );
           },
         ),
@@ -538,13 +711,16 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen>
     List<Contact> contacts,
     Map<String, SearchHit?> searchHits,
   ) {
-    final color = Theme.of(context).colorScheme.surfaceContainerLow;
+    final colorScheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Container(
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+      child: Material(
+        color: colorScheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: colorScheme.outlineVariant.withValues(alpha: 0.4),
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -553,14 +729,17 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen>
             for (int i = 0; i < contacts.length; i++) ...[
               if (i > 0)
                 Divider(
-                  height: 2,
-                  thickness: 2,
-                  color: Theme.of(context).colorScheme.surface,
+                  height: 1,
+                  thickness: 1,
+                  indent: 68,
+                  endIndent: 16,
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.35),
                 ),
               ContactListTile(
                 contact: contacts[i],
                 onTap: () => _onContactTap(contacts[i]),
                 onLongPress: () => _onContactLongPress(contacts[i]),
+                onQuickShareTap: () => _onContactQuickShareTap(contacts[i]),
                 searchHit: contacts[i].id != null
                     ? searchHits[contacts[i].id]
                     : null,
@@ -624,12 +803,12 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen>
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: OutlinedButton.icon(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+            child: FilledButton.tonalIcon(
               onPressed: _showNewBusinessCardOptions,
-              icon: const Icon(Icons.add, size: 18),
+              icon: const Icon(Icons.add_rounded, size: 18),
               label: Text(loc.addBusinessCard),
-              style: OutlinedButton.styleFrom(
+              style: FilledButton.styleFrom(
                 minimumSize: const Size(double.infinity, 44),
               ),
             ),
@@ -736,19 +915,20 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen>
           title: Text(loc.appTitle),
           actions: [
             IconButton(
-              icon: const Icon(Icons.add),
+              icon: const Icon(Icons.add_rounded),
               onPressed: _showNewBusinessCardOptions,
               tooltip: loc.newBusinessCardTooltip,
             ),
             IconButton(
-              icon: const Icon(Icons.settings),
+              icon: const Icon(Icons.settings_outlined),
               onPressed: _onSettingsTap,
+              tooltip: loc.settings,
             ),
           ],
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(56),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
               child: ListenableBuilder(
                 listenable: _searchController,
                 builder: (context, _) {
@@ -756,13 +936,13 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen>
                     controller: _searchController,
                     focusNode: _searchFocusNode,
                     hintText: loc.searchHint,
-                    leading: const Icon(Icons.search),
+                    leading: const Icon(Icons.search_rounded),
                     trailing: _searchController.text.isEmpty
                         ? null
                         : [
                             IconButton(
                               onPressed: _onClearSearch,
-                              icon: const Icon(Icons.close),
+                              icon: const Icon(Icons.close_rounded),
                               tooltip: loc.clearSearchTooltip,
                             ),
                           ],

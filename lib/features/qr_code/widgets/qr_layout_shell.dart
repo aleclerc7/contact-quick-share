@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared layout for QR code + content in portrait and landscape.
 /// Portrait: QR on top, content below. Landscape: QR left, content right.
@@ -36,13 +36,24 @@ class QrLayoutShell extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final availableWidth = constraints.maxWidth - 2 * border;
+        final availableWidth = (constraints.maxWidth - 2 * border).clamp(
+          0.0,
+          double.infinity,
+        );
         final totalLandscapeFlex = _landscapeQrFlex + _landscapeContentFlex;
-        final qrSize = isLandscape
-            ? (constraints.maxWidth * _landscapeQrFlex / totalLandscapeFlex -
+        final double qrSize;
+        if (isLandscape) {
+          qrSize =
+              (constraints.maxWidth * _landscapeQrFlex / totalLandscapeFlex -
                       2 * border)
-                  .clamp(0.0, constraints.maxHeight - 2 * border)
-            : availableWidth.clamp(0.0, double.infinity);
+                  .clamp(0.0, (constraints.maxHeight - 2 * border).clamp(0.0, double.infinity));
+        } else {
+          // Keep room for top overlay buttons (44px), spacing (16px), and details below (~140px).
+          final maxPortraitQr =
+              (constraints.maxHeight - 44 - 16 - 2 * border - 140)
+                  .clamp(120.0, double.infinity);
+          qrSize = availableWidth.clamp(0.0, maxPortraitQr);
+        }
 
         final qrWidget = qrBuilder(context, qrSize);
         final contentWidget = contentBuilder(context, isLandscape: isLandscape);
@@ -73,11 +84,12 @@ class QrLayoutShell extends StatelessWidget {
 
         return Column(
           children: [
-            const Spacer(flex: 3),
+            const SizedBox(height: 44),
+            const Spacer(flex: 1),
             Padding(padding: EdgeInsets.all(border), child: qrWidget),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             Expanded(
-              flex: 7,
+              flex: 6,
               child: Padding(
                 padding: EdgeInsets.only(
                   left: border,

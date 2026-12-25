@@ -33,15 +33,15 @@ Release history is documented in [`CHANGELOG.md`](CHANGELOG.md).
 ## Screenshots
 
 <p align="center">
-  <img src="design/google-play/Screen 1.jpg" alt="Contact Quick Share screenshot 1" width="220"/>
-  <img src="design/google-play/Screen 2.jpg" alt="Contact Quick Share screenshot 2" width="220"/>
-  <img src="design/google-play/Screen 3.jpg" alt="Contact Quick Share screenshot 3" width="220"/>
+  <img src="design/google-play/Screen 1.jpg" alt="Cards and contacts home screen" width="220"/>
+  <img src="design/google-play/Screen 5.jpg" alt="Full-screen dark mode QR code" width="220"/>
+  <img src="design/google-play/Screen 9.jpg" alt="Personalized QR code with custom colors, photo, and center logo" width="220"/>
 </p>
 
 <p align="center">
-  <img src="design/google-play/Screen 4.jpg" alt="Contact Quick Share screenshot 4" width="220"/>
-  <img src="design/google-play/Screen 5.jpg" alt="Contact Quick Share screenshot 5" width="220"/>
-  <img src="design/google-play/Screen 9.jpg" alt="Contact Quick Share screenshot 9" width="220"/>
+  <img src="design/google-play/Screen 4.jpg" alt="Selective contact field sharing" width="220"/>
+  <img src="design/google-play/Screen 6.jpg" alt="QR style and Material 3 color picker" width="220"/>
+  <img src="design/google-play/Screen 3.jpg" alt="Settings screen" width="220"/>
 </p>
 
 ## Getting started
@@ -54,7 +54,7 @@ Release history is documented in [`CHANGELOG.md`](CHANGELOG.md).
 ### Run locally
 
 ```bash
-git clone https://github.com/aleclerc/contact-quick-share.git
+git clone https://github.com/aleclerc7/contact-quick-share.git
 cd contact-quick-share
 flutter pub get
 flutter run

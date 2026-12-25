@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pretty_qr_code/pretty_qr_code.dart';
 
@@ -36,9 +36,9 @@ class QrDisplayView extends ConsumerStatefulWidget {
 }
 
 class _QrDisplayViewState extends ConsumerState<QrDisplayView> {
-  static const _border = 15.0;
-  static const _photoSize = 108.0;
-  static const _photoBorderRadius = 18.0;
+  static const _border = 20.0;
+  static const _photoSize = 104.0;
+  static const _photoBorderRadius = 20.0;
 
   QrDisplayPayload get payload => widget.payload;
 
@@ -54,11 +54,22 @@ class _QrDisplayViewState extends ConsumerState<QrDisplayView> {
       onTap: _toggleExpanded,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Icon(
-          expanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-          size: 24,
-          color: textColor.withValues(alpha: 0.5),
+        padding: const EdgeInsets.only(top: 10, bottom: 4),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+          decoration: BoxDecoration(
+            color: textColor.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: AnimatedRotation(
+            turns: expanded ? 0.5 : 0.0,
+            duration: const Duration(milliseconds: 220),
+            child: Icon(
+              Icons.keyboard_arrow_down_rounded,
+              size: 20,
+              color: textColor.withValues(alpha: 0.7),
+            ),
+          ),
         ),
       ),
     );
@@ -126,33 +137,32 @@ class _QrDisplayViewState extends ConsumerState<QrDisplayView> {
       ],
     );
 
-    return Column(
-      mainAxisSize: isExpanded ? MainAxisSize.max : MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (hasExpandable)
-          GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: _toggleExpanded,
-            child: summaryBlock,
-          )
-        else
-          summaryBlock,
-        if (hasExpandable) _buildChevron(context, expanded: expanded),
-        if (isExpanded) ...[
-          const SizedBox(height: 8),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.only(bottom: _border),
-              child: VcardDataDisplay(
-                contact: payload.displayContact,
-                textColor: textColor,
-                summaryDisplayName: payload.displayName,
-              ),
+    return SingleChildScrollView(
+      physics: const ClampingScrollPhysics(),
+      padding: EdgeInsets.only(bottom: isExpanded ? _border : 0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (hasExpandable)
+            GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: _toggleExpanded,
+              child: summaryBlock,
+            )
+          else
+            summaryBlock,
+          if (hasExpandable) _buildChevron(context, expanded: expanded),
+          if (isExpanded) ...[
+            const SizedBox(height: 8),
+            VcardDataDisplay(
+              contact: payload.displayContact,
+              textColor: textColor,
+              summaryDisplayName: payload.displayName,
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 
@@ -183,11 +193,22 @@ class _QrDisplayViewState extends ConsumerState<QrDisplayView> {
           height: _photoSize,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(_photoBorderRadius),
+            border: Border.all(
+              color: textColor.withValues(alpha: 0.16),
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           clipBehavior: Clip.antiAlias,
           child: Image.memory(payload.photo!, fit: BoxFit.cover),
         ),
-        SizedBox(width: 2 * _border),
+        const SizedBox(width: 20),
         Flexible(child: detailsColumn),
       ],
     );

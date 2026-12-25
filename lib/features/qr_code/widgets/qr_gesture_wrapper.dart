@@ -2,11 +2,12 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../settings/services/default_appearance_resolver.dart';
 import '../models/qr_display_payload.dart';
 import 'qr_action_menu.dart';
+import 'qr_close_button.dart';
 import 'qr_display_view.dart';
 import 'qr_raw_data_dialog.dart';
 
@@ -70,15 +71,30 @@ class _QrGestureWrapperState extends State<QrGestureWrapper> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTap: _openActionMenu,
-      onHorizontalDragEnd: _onHorizontalDragEnd,
-      child: QrDisplayView(
-        payload: widget.payload,
-        resolver: widget.resolver,
-        expansionScopeId: widget.expansionScopeId,
-      ),
+    final backgroundColor = widget.resolver.resolveBackgroundColor(
+      widget.payload.backgroundColor,
+    );
+    final textColor = widget.resolver.resolveTextColor(
+      widget.payload.textColor,
+    );
+    return Stack(
+      children: [
+        GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: _openActionMenu,
+          onHorizontalDragEnd: _onHorizontalDragEnd,
+          child: QrDisplayView(
+            payload: widget.payload,
+            resolver: widget.resolver,
+            expansionScopeId: widget.expansionScopeId,
+          ),
+        ),
+        QrMoreButton(
+          backgroundColor: backgroundColor,
+          iconColor: textColor,
+          onTap: _openActionMenu,
+        ),
+      ],
     );
   }
 }

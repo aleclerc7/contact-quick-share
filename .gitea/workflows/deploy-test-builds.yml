@@ -1,0 +1,118 @@
+# After a 'Mobile release' run succeeds, deploy the signed artifacts to test tracks:
+#   - Android .aab + docs/release_notes.txt -> Google Play Internal Testing
+#   - iOS .ipa -> Apple TestFlight (via xcrun altool on macos-arm64)
+#
+# Never deploys directly to production.
+# Actions → Deploy test builds → Run workflow. Paste the Mobile release run id.
+# See docs/gitea-release.md and docs/release-checklist.md.
+
+name: Deploy test builds
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Mobile release run id (the number in the run page URL)
+        required: true
+        type: string
+      target:
+        description: Which platform(s) to deploy
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - android
+          - ios
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  deploy-android:
+    if: ${{ inputs.target == 'all' || inputs.target == 'android' }}
+    runs-on: al2020
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload AAB to Google Play Internal Testing
+        env:
+          GITEA_SERVER: ${{ github.server_url }}
+          GITEA_REPO: ${{ github.repository }}
+          GITEA_TOKEN: ${{ secrets.RELEASE_API_TOKEN }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_CONTENT: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_CONTENT}" ]]; then
+            echo "Missing secret: GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" >&2
+            exit 1
+          fi
+          if [[ -z "${GITEA_TOKEN}" ]]; then
+            echo "Missing secret: RELEASE_API_TOKEN" >&2
+            exit 1
+          fi
+          sa_file="$(mktemp)"
+          trap 'rm -f "$sa_file"' EXIT
+          chmod 600 "$sa_file"
+          printf '%s' "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_CONTENT" > "$sa_file"
+
+          py_bin="python3"
+          if ! "$py_bin" -c "import googleapiclient, google.oauth2" >/dev/null 2>&1; then
+            if ! "$py_bin" -m pip --version >/dev/null 2>&1; then
+              "$py_bin" -m ensurepip --user >/dev/null 2>&1 || \
+                curl -fsSL https://bootstrap.pypa.io/get-pip.py | "$py_bin" - --user --break-system-packages >/dev/null 2>&1 || \
+                curl -fsSL https://bootstrap.pypa.io/get-pip.py | "$py_bin" - --user
+            fi
+            "$py_bin" -m pip install --quiet --user --upgrade google-api-python-client google-auth >/dev/null 2>&1 || \
+              "$py_bin" -m pip install --quiet --user --break-system-packages --upgrade google-api-python-client google-auth
+          fi
+
+          "$py_bin" tool/release/upload_test_build.py \
+            --store play \
+            --run-id "$RUN_ID" \
+            --track internal \
+            --gitea-server "$GITEA_SERVER" \
+            --gitea-repo "$GITEA_REPO" \
+            --gitea-token "$GITEA_TOKEN" \
+            --service-account "$sa_file"
+
+  deploy-ios:
+    if: ${{ inputs.target == 'all' || inputs.target == 'ios' }}
+    runs-on: macos-arm64
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload IPA to Apple TestFlight
+        env:
+          GITEA_SERVER: ${{ github.server_url }}
+          GITEA_REPO: ${{ github.repository }}
+          GITEA_TOKEN: ${{ secrets.RELEASE_API_TOKEN }}
+          APP_STORE_KEY_ID: ${{ secrets.APP_STORE_KEY_ID }}
+          APP_STORE_ISSUER_ID: ${{ secrets.APP_STORE_ISSUER_ID }}
+          APP_STORE_PRIVATE_KEY_P8: ${{ secrets.APP_STORE_PRIVATE_KEY_P8 }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          for var in GITEA_TOKEN APP_STORE_KEY_ID APP_STORE_ISSUER_ID APP_STORE_PRIVATE_KEY_P8; do
+            if [[ -z "${!var:-}" ]]; then
+              echo "Missing secret: $var" >&2
+              exit 1
+            fi
+          done
+
+          key_dir="${HOME}/.appstoreconnect/private_keys"
+          mkdir -p "$key_dir"
+          chmod 700 "$key_dir"
+          key_file="${key_dir}/AuthKey_${APP_STORE_KEY_ID}.p8"
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s' "$APP_STORE_PRIVATE_KEY_P8" > "$key_file"
+          chmod 600 "$key_file"
+
+          python3 tool/release/upload_test_build.py \
+            --store apple \
+            --run-id "$RUN_ID" \
+            --gitea-server "$GITEA_SERVER" \
+            --gitea-repo "$GITEA_REPO" \
+            --gitea-token "$GITEA_TOKEN"
